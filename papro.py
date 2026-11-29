@@ -4648,6 +4648,17 @@ class TrayApp(UIMixin):
         """From the SimConnect watcher, about once a second: drives the phase engine for aircraft PAPro plays for."""
         from papro_phases import FMGC_PHASES, PhaseTracker
 
+        cam = reading.get("camera")
+        flying = cam is None or 2 <= int(cam) <= 10
+        if flying != getattr(self, "_flying", None):
+            log.info("Sim view: %s (camera state %s)", "flying" if flying else "menus / flight planning - PAPro waits", cam)
+            self._flying = flying
+        if not flying:
+            # SimConnect is up while MSFS shows the flight planner / world map / hangar: nothing is flying, so play nothing and
+            # start the phase detection afresh once a flight really loads
+            self.tracker = self.phases = None
+            self._swap_seeded, self._detect_t0, self._last_phase = False, None, None
+            return
         tracker = getattr(self, "tracker", None)
         if tracker is None:
             tracker = self.tracker = PhaseTracker()
