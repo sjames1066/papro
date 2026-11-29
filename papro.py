@@ -2118,6 +2118,10 @@ def _apply_multilingual(cfg, airline, dest_icao, plan, choose, variant, arrival,
                     raise AppError(f"Could not join the languages for {name}: {exc}") from exc
                 install_file(out, fenix_dir / name, boost)
                 joined += 1
+            if not only:   # boarding music left by an earlier pack must not play with this one
+                for stale in fenix_dir.glob("BoardingMusic*.ogg"):
+                    if stale.name not in names:
+                        stale.unlink(missing_ok=True)
     finally:
         _MULTI_ACTIVE.on = False
     names_txt = " then ".join(papro_studio.LANGUAGES.get(c, c) for c, _ in plan)
@@ -2210,11 +2214,13 @@ def _apply_single(cfg: dict, airline: str, dest_icao: str, choose=None, variant:
                 sources["BoardingMusic.ogg"] = merged
             else:
                 sources.update({t.name: t for t in tracks})
-        for stale in fenix_dir.glob("BoardingMusic~*.ogg") if "BoardingMusic.ogg" in sources else ():
-            try:
-                stale.unlink()   # older versions of PAPro installed each track separately
-            except OSError:
-                pass
+        if not only:   # boarding music left by an earlier pack (or earlier PAPro version) must not play with this one
+            for stale in fenix_dir.glob("BoardingMusic*.ogg"):
+                if stale.name not in sources:
+                    try:
+                        stale.unlink()
+                    except OSError:
+                        pass
         for base_name, versions in named.items():   # e.g. Domestic / International cabin service: the user picks one for this flight
             options = dict(versions)
             if base_name in sources and "Standard" not in options:
