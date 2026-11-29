@@ -5,3 +5,4 @@
 
 ## Fixes
 - PAPro no longer starts a PA while MSFS is still on the flight planner, world map or hangar screens: it waits until a flight is actually loaded.
+- The iniBuilds A350 and A380 seat belt switch is now read, so the Dashboard sign and the seat belt PAs follow it.

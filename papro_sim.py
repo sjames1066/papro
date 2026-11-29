@@ -211,6 +211,7 @@ class SimWatcher:
 
     FSS_BEACON_LVAR = "L:FSS_EXX_OVHD_EXLT_RED_BCN_SWITCH"
     FSS_SEATBELT_LVAR = "L:FSS_EXX_OVHD_PSGR_FSTN_BELT_SWITCH"
+    INI_SEATBELT_LVAR = "L:INI_SEATBELTS_SWITCH"
     IFLY_SEATBELT_LVAR = "L:VC_Fasten_Belts_SW_VAL"   # iFly 737 MAX overhead switch: 0 = OFF, 10 = AUTO, 20 = ON (it does not set the standard variable)
 
     # FSLabs A32X overhead switches (0 = OFF, 10 = AUTO, 20 = ON). The no-smoking name is read off the aircraft in the behaviours
@@ -235,6 +236,13 @@ class SimWatcher:
                     log.info("FSLabs seatbelt switch = %s", raw)
                     self._sb_seen["fsl"] = raw
                 return raw >= 15   # 0 = OFF, 10 = AUTO, 20 = ON
+        elif "a350" in title or "a380" in title:   # iniBuilds A350 / A380 overhead switch: 0 = OFF, 1 = AUTO, 2 = ON
+            raw = self._lvar(requests, self.INI_SEATBELT_LVAR)
+            if raw is not None:
+                if self.__dict__.setdefault("_sb_seen", {}).get("ini") != raw:
+                    log.info("iniBuilds seatbelt switch = %s", raw)
+                    self._sb_seen["ini"] = raw
+                return float(raw) >= 1.5
         elif "ifly" in title:
             raw = self._lvar(requests, self.IFLY_SEATBELT_LVAR)
             if raw is not None:
