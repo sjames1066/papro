@@ -3090,6 +3090,7 @@ class UIMixin:
             "hide_reminder": bool(cfg.get("hide_reminder")),
             "welcome": self._welcome_info(cfg, state),
             "whats_new": whats_new(state),
+            "ini_notice": bool((getattr(self, "aircraft", None) or {}).get("ini") and not state.get("ini_notice_seen")),
             "welcome_info": self._welcome_info(cfg, {}),
             "studio": self.studio_snapshot(cfg),
             "settings": {
@@ -3629,6 +3630,10 @@ class UIMixin:
             state = load_state()
             state["welcomed"] = True
             state["seen_version"] = VERSION   # a first install has nothing "new" to show
+            save_state(state)
+        elif name == "ini_notice_seen":
+            state = load_state()
+            state["ini_notice_seen"] = True
             save_state(state)
         elif name == "whats_new_seen":
             state = load_state()

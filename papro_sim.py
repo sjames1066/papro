@@ -61,7 +61,8 @@ def classify_aircraft(title: str) -> dict | None:
     if maker == "fslabs":   # "FSLabs A321-251NX - British Airways (G-NEOV)" -> the airline the loaded livery belongs to
         m = re.search(r"\s-\s(.+?)\s*(?:\([^)]*\))?\s*$", title)
         livery = m.group(1).strip() if m else ""
-    return {"title": title, "supported": bool(maker), "maker": maker, "livery": livery}
+    ini = bool(re.search(r"inibuilds|\ba3(?:50|80)\b", low))   # the iniBuilds A350 / A380 have cabin announcements of their own
+    return {"title": title, "supported": bool(maker), "maker": maker, "livery": livery, "ini": ini}
 
 
 class SimWatcher:

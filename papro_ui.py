@@ -974,6 +974,12 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
   <div id="wn-body" class="newbody"></div>
   <div class="row" style="margin-top:16px"><button class="primary" id="wn-ok">Got it</button></div>
 </div></div>
+<div class="modal" id="m-ini"><div class="dialog" style="width:520px;max-height:88vh;overflow:auto">
+  <h3>iniBuilds aircraft: use PAPro for the PAs</h3>
+  <p>The iniBuilds A350 and A380 have cabin announcements of their own. They only cover a few situations and have limited options, so they play at times that don't always match the flight.</p>
+  <p>To avoid hearing two PAs at once, switch off or mute the in-sim cabin announcements (the PA in the aircraft's settings or OIS) and let PAPro handle them.</p>
+  <div class="row" style="margin-top:16px"><button class="primary" id="ini-ok">Got it</button></div>
+</div></div>
 <div class="modal" id="m-welcome"><div class="dialog" style="width:580px;max-height:92vh;overflow:auto">
   <h3>Welcome to PAPro</h3>
   <p>PAPro swaps the cabin announcements in your Fenix A320 for ones that match your flight: the right airline, voice and destination, with the local time read live from the sim.</p>
@@ -1403,6 +1409,11 @@ function renderWhatsNew(){
   $("#wn-title").textContent="What's new in PAPro "+w.version;
   $("#wn-body").replaceChildren(mdLite(w.notes||""));m.classList.add("show");
 }
+let iniShown=false;
+function renderIni(){
+  if(!snap.ini_notice||iniShown||snap.welcome||snap.setup_needed||snap.whats_new)return;iniShown=true;$("#m-ini").classList.add("show");
+}
+$("#ini-ok").onclick=async()=>{$("#m-ini").classList.remove("show");await api("ini_notice_seen");if(snap)snap.ini_notice=false};
 $("#wn-ok").onclick=async()=>{$("#m-new").classList.remove("show");await api("whats_new_seen");if(snap)snap.whats_new=null};
 let welcomeShown=false;
 function renderWelcome(){
@@ -2258,7 +2269,7 @@ async function tick(){
   try{
     const r=await fetch("/api/state",{headers:{"X-Token":TOKEN,"X-View":(view==="studio"&&!document.hidden)?"studio":""}}); snap=await r.json();
     $("#auto").classList.toggle("on",!!snap.auto); $("#ver").textContent="PAPro v"+(snap.version||"");
-    renderHero(); renderKnob(); renderKeep(); renderUpd(); renderPackUpd(); renderJob(); renderStudio(); renderPacks(); if($("#m-manage").classList.contains("show"))renderManage(); renderAliases(); renderWelcome(); renderWhatsNew(); renderPrompt();
+    renderHero(); renderKnob(); renderKeep(); renderUpd(); renderPackUpd(); renderJob(); renderStudio(); renderPacks(); if($("#m-manage").classList.contains("show"))renderManage(); renderAliases(); renderWelcome(); renderWhatsNew(); renderIni(); renderPrompt();
     if(importWatch){const busy=(snap.packs||[]).some(p=>p.task&&p.task.kind==="install");
       if(busy)importWatch.seen=true;
       if(!busy&&(snap.installs_done||0)>importWatch.n){importWatch=null;setView("main");toast("Pack imported",4000)}   // finished: back to the Dashboard
