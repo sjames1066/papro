@@ -970,9 +970,9 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
 </div>
 
 <div class="modal" id="m-new"><div class="dialog" style="width:560px;max-height:88vh;overflow:auto">
-  <h3 id="n-title">What's new</h3>
-  <div id="n-body" class="newbody"></div>
-  <div class="row" style="margin-top:16px"><button class="primary" id="n-ok">Got it</button></div>
+  <h3 id="wn-title">What's new</h3>
+  <div id="wn-body" class="newbody"></div>
+  <div class="row" style="margin-top:16px"><button class="primary" id="wn-ok">Got it</button></div>
 </div></div>
 <div class="modal" id="m-welcome"><div class="dialog" style="width:580px;max-height:92vh;overflow:auto">
   <h3>Welcome to PAPro</h3>
@@ -1400,10 +1400,10 @@ function mdLite(src){
 function renderWhatsNew(){
   const w=snap.whats_new,m=$("#m-new");
   if(!w||newShown||snap.welcome||snap.setup_needed)return;newShown=true;
-  $("#n-title").textContent="What's new in PAPro "+w.version;
-  $("#n-body").replaceChildren(mdLite(w.notes||""));m.classList.add("show");
+  $("#wn-title").textContent="What's new in PAPro "+w.version;
+  $("#wn-body").replaceChildren(mdLite(w.notes||""));m.classList.add("show");
 }
-$("#n-ok").onclick=async()=>{$("#m-new").classList.remove("show");await api("whats_new_seen");if(snap)snap.whats_new=null};
+$("#wn-ok").onclick=async()=>{$("#m-new").classList.remove("show");await api("whats_new_seen");if(snap)snap.whats_new=null};
 let welcomeShown=false;
 function renderWelcome(){
   const w=snap.welcome, m=$("#m-welcome");
