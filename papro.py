@@ -3795,14 +3795,14 @@ class UIMixin:
     def studio_project(self, data: dict) -> dict:
         return papro_studio.load(STUDIO_DIR, check_airline_code(str(data.get("icao", ""))), str(data.get("voice", "")))
 
-    def studio_upload(self, icao: str, voice: str, slot: str, filename: str, body: bytes) -> dict:
+    def studio_upload(self, icao: str, voice: str, slot: str, filename: str, body: bytes, effect: bool = True) -> dict:
         try:
             project = papro_studio.load(STUDIO_DIR, check_airline_code(icao), voice)
             if slot == "@logo":
                 papro_studio.set_logo(STUDIO_DIR, project, body)
                 return {"ok": True}
             target = self.studio_target(load_config(), project["icao"])[0]
-            return {"ok": True, **papro_studio.store_raw(STUDIO_DIR, project, slot, body, filename, target)}
+            return {"ok": True, **papro_studio.store_raw(STUDIO_DIR, project, slot, body, filename, target, effect)}
         except (papro_studio.StudioError, AppError) as exc:
             return {"error": str(exc)}
 

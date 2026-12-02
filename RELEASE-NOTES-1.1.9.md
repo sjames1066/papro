@@ -8,3 +8,4 @@
 - The iniBuilds A350 and A380 seat belt switch is now read, so the Dashboard sign and the seat belt PAs follow it.
 - Boarding music from a previously used airline no longer plays with the current airline's PAs: leftover boarding tracks are cleared when a flight is built.
 - **iniBuilds A350 / A380:** the first time you load one, PAPro suggests muting the aircraft's own cabin announcements and letting PAPro play the PAs, to avoid double playback.
+- **Pack Studio upload menu.** Upload now has a drop-down: *Upload with SFX* (as before) or *Upload without SFX*, which keeps the cabin sound effect off a prerecorded announcement or safety video track. The choice is remembered for that clip.

@@ -370,7 +370,7 @@ class UIServer:
                         body = self.rfile.read(size)
                         self._json(200, server.backend.studio_upload(
                             q.get("icao", [""])[0], q.get("voice", [""])[0], q.get("slot", [""])[0],
-                            q.get("filename", ["take.wav"])[0], body))
+                            q.get("filename", ["take.wav"])[0], body, q.get("fx", ["1"])[0] != "0"))
                         return
                     length = min(int(self.headers.get("Content-Length") or 0), 65536)
                     data = json.loads(self.rfile.read(length) or b"{}")
@@ -887,6 +887,9 @@ textarea.sc-edit{width:100%;box-sizing:border-box;resize:none;overflow:hidden;fo
 #view-studio>.section-head:not(:first-child){margin-top:30px}
 .ptrack.wait i{width:40%!important;animation:slide 1.1s ease-in-out infinite alternate}
 @keyframes slide{from{margin-left:0}to{margin-left:60%}}
+.upmenu{position:fixed;z-index:60;background:var(--surface2);border:1px solid var(--line2);border-radius:8px;padding:4px;display:flex;flex-direction:column;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.upmenu button{text-align:left;background:none;border:0;color:var(--text);padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit}
+.upmenu button:hover{background:var(--line)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line2);
        padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none}
 .toast.show{opacity:1}
@@ -1740,14 +1743,25 @@ async function startRec(slot,btn){
   btn.textContent="■ Stop 0:00";btn.classList.add("live");const row=btn.closest(".slot");if(row){row.classList.add("reading");requestAnimationFrame(()=>row.scrollIntoView({block:"center"}))}
   recState.timer=setInterval(()=>{const s=Math.floor((Date.now()-recState.t0)/1000);btn.textContent="■ Stop "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},250);
 }
-async function upload(slot,blob,name){
+async function upload(slot,blob,name,fx){
   const c=snap.studio.current; toast("Processing...");
   const q=new URLSearchParams({icao:c.icao,voice:c.voice,slot,filename:name,t:TOKEN});
+  if(fx===false)q.set("fx","0");
   try{const r=await fetch("/studio/upload?"+q,{method:"POST",headers:{"X-Token":TOKEN},body:blob});const j=await r.json();
     if(j.error)toast(j.error,9000);else toast("Done - "+j.seconds+"s");}
   catch(e){toast("Upload failed - the recording was not saved. Try again or use Upload.",9000)}
   await refreshNow();
 }
+function upMenu(btn,pick){   // Upload ▾: with the cabin sound effect, or plain (a prerecorded announcement or a safety video track)
+  const old=document.getElementById("upmenu");if(old){old.remove();if(old.dataset.for===btn.dataset.id)return}
+  btn.dataset.id=btn.dataset.id||String(Math.random());
+  const m=el("div","upmenu");m.id="upmenu";m.dataset.for=btn.dataset.id;
+  [["Upload with SFX",true],["Upload without SFX",false]].forEach(([t,on])=>{const b=el("button",null,t);b.onclick=()=>{m.remove();pick(on)};m.append(b)});
+  const r=btn.getBoundingClientRect();document.body.append(m);
+  m.style.top=Math.min(r.bottom+4,window.innerHeight-m.offsetHeight-8)+"px";m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-m.offsetWidth-8))+"px";
+}
+document.addEventListener("click",()=>{const m=document.getElementById("upmenu");if(m)m.remove()});
+window.addEventListener("scroll",()=>{const m=document.getElementById("upmenu");if(m)m.remove()},true);
 let player=null; // {id, audio}: the clip being played, paused or resumed
 function syncPlayer(){
   document.querySelectorAll("#view-studio .pp").forEach(b=>{const on=player&&player.id===b.dataset.id,playingNow=on&&!player.audio.paused;
@@ -1835,8 +1849,9 @@ function slotRow(c,r){
   const act=el("div","act");
   const rec=el("button","rec",r.done?"● Re-record":"● Record");rec.onclick=()=>{if(recState&&recState.slot===r.id){recState.stop()}else startRec(r.id,rec)};
   if(r.music)rec.style.display="none";
-  const up=el("button",null,"Upload");const f=el("input");f.type="file";f.accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac";f.style.display="none";
-  f.onchange=()=>{if(f.files[0])upload(r.id,f.files[0],f.files[0].name)};up.onclick=()=>f.click();act.append(rec,up,f);
+  const up=el("button",null,"Upload \u25BE");const f=el("input");f.type="file";f.accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac";f.style.display="none";let fxOn=true;
+  f.onchange=()=>{const file=f.files[0];f.value="";if(file)upload(r.id,file,file.name,fxOn)};
+  up.onclick=e=>{e.stopPropagation();upMenu(up,on=>{fxOn=on;f.click()})};act.append(rec,up,f);
   if(r.done){const xp=el("button","sq");xp.title="Export this recording as a single .ogg file, to send for testing or tweaking";
     xp.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>';
     xp.onclick=()=>{const q=new URLSearchParams({icao:c.icao,voice:c.voice,slot:r.id,t:TOKEN});const a=document.createElement("a");a.href="/studio/audio?"+q;

@@ -1374,8 +1374,9 @@ def remove_extra(root: Path, project: dict, name: str) -> None:
     save(root, project)
 
 
-def store_raw(root: Path, project: dict, slot_id: str, body: bytes, filename: str, target: float) -> dict:
-    """Keep the uploaded or recorded take and process it. Returns the slot's measurements."""
+def store_raw(root: Path, project: dict, slot_id: str, body: bytes, filename: str, target: float, effect: bool = True) -> dict:
+    """Keep the uploaded or recorded take and process it. Returns the slot's measurements. effect=False keeps the cabin
+    sound effect off this clip (a prerecorded announcement or a safety video track that has its own sound)."""
     slot = find_slot(project, slot_id)
     if not project.get("language"):
         raise StudioError("Choose this voice's primary language in Voice details before recording.")
@@ -1391,6 +1392,8 @@ def store_raw(root: Path, project: dict, slot_id: str, body: bytes, filename: st
         old.unlink()
     path = raw / f"{slot['folder']}__{slot['stem']}{ext}"
     path.write_bytes(body)
+    plain = [i for i in project.get("plain", []) if i != slot["id"]]
+    project["plain"] = plain if effect else [*plain, slot["id"]]   # remembered, so a later re-process keeps it plain
     return process_slot(root, project, slot, target)
 
 
@@ -1404,7 +1407,7 @@ def process_slot(root: Path, project: dict, slot: dict, target: float) -> dict:
             result = papro_audio.convert_music(raws[0], folder / "pack" / slot["folder"] / slot["file"], music_target(project, target))
         else:
             result = papro_audio.process_clip(raws[0], folder / "pack" / slot["folder"] / slot["file"], target,
-                                             bool(project.get("effect", True)))
+                                             bool(project.get("effect", True)) and slot["id"] not in project.get("plain", []))
     except papro_audio.AudioError as exc:
         raise StudioError(str(exc))
     result["target"] = target
