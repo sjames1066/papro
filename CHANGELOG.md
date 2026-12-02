@@ -1,6 +1,17 @@
-# Changelog: FCAC 1.0.7 → PAPro 1.1.7
+# Changelog: FCAC 1.0.7 → PAPro 1.1.9
 
 FCAC is now **PAPro**. Fenix A320 still gets its PAs by file swap; other aircraft (PMDG and more) now get in-app playback.
+
+## 1.1.9
+### New
+- **What's new window.** The first time you open PAPro after an update, it shows what changed in that version.
+- **Upload menu in Pack Studio.** Upload now has a drop-down: *Upload with SFX* (as before) or *Upload without SFX*, which keeps the cabin sound effect off a prerecorded announcement or safety video track. The choice is remembered for that clip.
+- **iniBuilds A350 / A380:** the first time you load one, PAPro suggests muting the aircraft's own cabin announcements and letting PAPro play the PAs, to avoid double playback.
+- The iniBuilds A350 and A380 seat belt switch is now read, so the Dashboard sign and the seat belt PAs follow it.
+
+### Fixes
+- PAPro no longer starts a PA while MSFS is still on the flight planner, world map or hangar screens: it waits until a flight is actually loaded.
+- Boarding music from a previously used airline no longer plays with the current airline's PAs: leftover boarding tracks are cleared when a flight is built.
 
 ## 1.1.8
 ### New
