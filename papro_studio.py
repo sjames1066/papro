@@ -1293,6 +1293,7 @@ def set_typed_types(root: Path, project: dict, slot_id: str, types) -> str:
         if old_id in project.get(key, {}):
             project[key][new_id] = project[key].pop(old_id)
     project["skipped"] = [new_id if i == old_id else i for i in project.get("skipped", [])]
+    project["silent"] = [new_id if i == old_id else i for i in project.get("silent", [])]
     entry["types"], entry["n"] = types, n
     save(root, project)
     return new_id

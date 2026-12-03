@@ -3015,7 +3015,7 @@ class UIMixin:
             return None
         player = getattr(self, "player", None)
         name = str(getattr(player, "playing", "") or "").lower() if player is not None else ""
-        return {**pos, "pa": bool(name) and "music" not in name}
+        return {**pos, "pa": bool(name) and "music" not in name and "cabinsecured" not in name}
 
     def ui_snapshot(self) -> dict:
         try:
@@ -4112,6 +4112,8 @@ class UIMixin:
                 save_languages(lib, bool(data.get("enabled")), order, per_pa)
             elif name == "typed_add":
                 entry = papro_studio.add_typed(STUDIO_DIR, project, str(data.get("base", "")), data.get("types"))
+                if data.get("silent"):   # e.g. cabin secure: the aircraft shows it itself, so nothing is announced
+                    papro_studio.set_skip(STUDIO_DIR, project, "main/" + papro_studio.typed_stem(entry["base"], entry["types"], entry.get("n", 1)), True, "silent")
                 return {"ok": True, "slot": "main/" + papro_studio.typed_stem(entry["base"], entry["types"], entry.get("n", 1))}
             elif name == "typed_types":
                 return {"ok": True, "slot": papro_studio.set_typed_types(STUDIO_DIR, project, str(data.get("slot", "")), data.get("types"))}
