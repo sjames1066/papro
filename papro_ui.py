@@ -532,22 +532,6 @@ class UIServer:
                         log.exception("Could not start %s", exe)
             webbrowser.open(url)  # no Edge/Chrome found: the default browser still works
 
-    def open_stream(self, url: str, title: str) -> None:
-        """Open an entertainment service: in PAPro's own window setup, else an app window of the same browser profile."""
-        if getattr(self, "native", None) is not None and self.native.open_stream(url, title):
-            return
-        for exe in _browser_candidates():
-            if exe.is_file():
-                try:
-                    self.profile_dir.mkdir(parents=True, exist_ok=True)
-                    subprocess.Popen([str(exe), f"--app={url}", f"--user-data-dir={self.profile_dir}", "--start-maximized",
-                                      "--no-first-run", "--no-default-browser-check"],
-                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-                    return
-                except OSError:
-                    log.exception("Could not start %s", exe)
-        webbrowser.open(url)
-
     def remember_window(self) -> None:
         """Put the window back where it was last time, then keep note of where it is (saved when it stops moving)."""
         tools = _window_tools()
@@ -1689,7 +1673,7 @@ function renderMap(){
   if(!mapReady||!f.contentWindow)return;
   f.contentWindow.postMessage({papro:"map",map:m||null,flight:(snap&&snap.flight)||{},title:(snap&&snap.aircraft&&snap.aircraft.title)||""},location.origin);
 }
-window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.papro==="map-ready"){mapReady=true;renderMap()}else if(e.data.papro==="map-home")setView("main"); else if(e.data.papro==="stream")api("open_stream",{service:e.data.service})});
+window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.papro==="map-ready"){mapReady=true;renderMap()}else if(e.data.papro==="map-home")setView("main")});
 async function refreshNow(){try{const r=await fetch("/api/state",{headers:{"X-Token":TOKEN}});snap=await r.json();studioSig="";renderStudio()}catch(e){}}
 
 function wavBlob(chunks,rate){

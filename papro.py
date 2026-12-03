@@ -3661,12 +3661,6 @@ class UIMixin:
             state["welcomed"] = True
             state["seen_version"] = VERSION   # a first install has nothing "new" to show
             save_state(state)
-        elif name == "open_stream":
-            services = {"netflix": ("Netflix", "https://www.netflix.com/"), "disney": ("Disney+", "https://www.disneyplus.com/"),
-                        "paramount": ("Paramount+", "https://www.paramountplus.com/")}
-            title, url = services.get(str(data.get("service", "")), (None, None))
-            if url:
-                self.ui.open_stream(url, title)
         elif name == "ini_notice_seen":
             state = load_state()
             state["ini_notice_seen"] = True
