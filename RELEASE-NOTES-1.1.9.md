@@ -9,3 +9,4 @@
 ## Fixes
 - PAPro no longer starts a PA while MSFS is still on the flight planner, world map or hangar screens: it waits until a flight is actually loaded.
 - Boarding music from a previously used airline no longer plays with the current airline's PAs: leftover boarding tracks are cleared when a flight is built.
+- **Doors to automatic (arm doors) timing.** It now plays 8 seconds after Boarding complete once every door is shut and the beacon is on (or the parking brake is released, when the aircraft has no beacon reading).

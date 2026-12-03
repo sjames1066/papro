@@ -171,8 +171,11 @@ class PhaseEngine:
             if started and "welcome" in self.done:
                 self._fire("boarding_complete")
                 self.t_boarding_done = t
+            # Doors to automatic: 8 s after Boarding complete, every door shut, and the beacon on (or the parking brake released
+            # when the aircraft has no beacon reading). Already moving: no more waiting, so the briefing is not held up.
+            ready = (beacon is True) if beacon is not None else (brake is False)
             if self.t_boarding_done is not None and t - self.t_boarding_done >= ARM_DOORS_AFTER_S \
-                    and (r.get("door_open") is not True or gs >= SAFETY_SPEED_KT):   # wait until every door is shut (moving: no more waiting)
+                    and ((r.get("door_open") is not True and ready) or gs >= SAFETY_SPEED_KT):
                 self._fire("arm_doors")
             if "arm_doors" in self.done and gs >= SAFETY_SPEED_KT:
                 self._fire("pre_safety")
