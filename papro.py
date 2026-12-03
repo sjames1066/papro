@@ -5021,6 +5021,7 @@ class TrayApp(UIMixin):
 
     # work ---------------------------------------------------------------
     def do_update(self) -> str:
+        _SIMBRIEF_CACHE.clear()   # Refresh always asks SimBrief again for the newest plan
         return update(load_config(), force=True)[1]
 
     def run_task(self, label: str, fn, then_update: bool = False) -> None:

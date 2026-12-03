@@ -1262,7 +1262,7 @@ function renderHero(){
   const sg=$("#signs");sg.replaceChildren();if(signsRow)sg.append(...signsRow.childNodes)
   h.append(mid);
   const side=el("div","side");
-  const b=el("button","primary"); b.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:7px"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>Refresh'; b.title="Rebuild this flight's announcements now"; b.disabled=snap.busy||!snap.voices; b.onclick=()=>api("update");
+  const b=el("button","primary"); b.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:7px"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>Refresh'; b.title="Get the latest plan from SimBrief and rebuild the announcements"; b.disabled=snap.busy||!snap.voices; b.onclick=()=>api("update");
   if(!snap.voices&&f&&f.airline) b.title="No voices for "+f.airline+" yet - install or import its airline pack first";
   const v=snap.voices;
   if(v){
