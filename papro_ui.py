@@ -29,6 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import papro_cityimg
 import papro_mapdata
 from papro_fonts import INTER
 from papro_mappage import MAP_PAGE
@@ -301,6 +302,14 @@ class UIServer:
                         self._send(200, papro_mapdata.three_js(), "text/javascript; charset=utf-8")
                     elif path == "/map/data.js":
                         self._send(200, papro_mapdata.data_js(), "text/javascript; charset=utf-8")
+                    elif path == "/map/city":
+                        q = parse_qs(parsed.query)
+                        try:
+                            found = papro_cityimg.city_image(server.profile_dir.parent / "cityimg", q.get("name", [""])[0],
+                                                             float(q.get("lat", ["nan"])[0]), float(q.get("lon", ["nan"])[0]))
+                        except ValueError:
+                            found = None
+                        self._send(200, found[0], found[1]) if found else self._send(404, b"", "text/plain")
                     elif path == "/icon.png":
                         self._send(200, server.backend.ui_icon(), "image/png")
                     elif path == "/studio/logo":  # the pack's own logo, for the preview
@@ -1671,7 +1680,7 @@ let mapReady=false;
 function renderMap(){
   const f=$("#mapf"), m=snap&&snap.map;
   if(!mapReady||!f.contentWindow)return;
-  f.contentWindow.postMessage({papro:"map",map:m||null,flight:(snap&&snap.flight)||{},title:(snap&&snap.aircraft&&snap.aircraft.title)||""},location.origin);
+  f.contentWindow.postMessage({papro:"map",map:m||null,flight:(snap&&snap.flight)||{},title:(snap&&snap.aircraft&&snap.aircraft.title)||"",phase:(snap&&snap.phase&&snap.phase.name)||""},location.origin);
 }
 window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.papro==="map-ready"){mapReady=true;renderMap()}else if(e.data.papro==="map-home")setView("main")});
 async function refreshNow(){try{const r=await fetch("/api/state",{headers:{"X-Token":TOKEN}});snap=await r.json();studioSig="";renderStudio()}catch(e){}}

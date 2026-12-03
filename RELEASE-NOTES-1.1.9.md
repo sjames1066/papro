@@ -1,6 +1,8 @@
 # PAPro 1.1.9
 
 ## New
+- **IFE map polish.** New, smaller aircraft models with realistic proportions, land colours and texture by region, a day and night side with city lights, and airport names without ICAO codes.
+- **IFE arrival screen.** Once you have landed and are parked, the IFE shows "Welcome to" the destination city over a photo of the city, with the local time and a Home button.
 - **Silent cabin secure report per aircraft.** In Pack Studio, the two cabin secure reports have a Silent on… button: pick the aircraft types (for example ones that show it on the ECAM or with a slider) and nothing is announced on them.
 - **Sharper IFE map.** Coastlines and country borders are drawn from much more detailed data, with extra fine detail redrawn wherever you zoom in. Place names now stay put while you pan and zoom, and they no longer vanish when zoomed right in.
 - **Refresh gets the latest SimBrief plan.** The Dashboard's Refresh button now asks SimBrief again before it rebuilds the announcements.
