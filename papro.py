@@ -640,6 +640,7 @@ def _flight_from_plan(data: dict) -> dict:
         "origin_lat": _number((data.get("origin") or {}).get("pos_lat")), "origin_lon": _number((data.get("origin") or {}).get("pos_long")),
         "cruise_ft": _number((data.get("general") or {}).get("initial_altitude")),
         "origin_name": str((data.get("origin") or {}).get("name", "")).strip(),
+        "ete_s": _number((data.get("times") or {}).get("est_time_enroute")),
         "origin_tz": _tz_hours((data.get("origin") or {}), data), "dest_tz": _tz_hours(dest, data),
         **flight_labels(data),
     }
@@ -2793,7 +2794,7 @@ def update(cfg: dict, force: bool = False, airline: str | None = None, dest: str
              "number": flight.get("number", ""), "callsign": flight.get("callsign", ""), "aircraft": flight.get("aircraft", ""),
              "dest_lat": flight.get("dest_lat"), "dest_lon": flight.get("dest_lon"),
              "origin_lat": flight.get("origin_lat"), "origin_lon": flight.get("origin_lon"), "cruise_ft": flight.get("cruise_ft"),
-             "origin_name": flight.get("origin_name", ""), "origin_tz": flight.get("origin_tz"), "dest_tz": flight.get("dest_tz")}
+             "origin_name": flight.get("origin_name", ""), "ete_s": flight.get("ete_s"), "origin_tz": flight.get("origin_tz"), "dest_tz": flight.get("dest_tz")}
     if state.get("flight") != shown:
         state["flight"] = shown
         save_state(state)

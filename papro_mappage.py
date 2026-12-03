@@ -60,6 +60,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes eq{0%,100%{height:18%}50%{height:100%}}
 @media (prefers-reduced-motion:reduce){.eq span{animation:none;height:60%}}
 .err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);z-index:3;background:#02060c}
+
+.welcome{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4cqw;background:radial-gradient(ellipse at 50% 40%,#0f3350,#03080f 75%)}
+body.wel .welcome{display:flex}
+body.wel .tabs,body.wel #vFollow,body.wel #vRoute,body.wel .card,body.wel .pin,body.wel #labels{display:none!important}
+.welcome .wf{font-size:1.7cqw;letter-spacing:.14em;color:var(--accent)}
+.welcome h1{margin:0;font-size:5cqw;font-weight:300;letter-spacing:.01em}
+.welcome .wr{display:flex;align-items:center;gap:3cqw;margin-top:1cqw}
+.welcome .wr b{font-size:8cqw;font-weight:300;letter-spacing:.03em}
+.welcome .wr svg{width:6cqw;height:3cqw}
+.welcome .wn{font-size:1.5cqw;color:var(--muted)}
+.welcome .we{margin-top:1.6cqw;font-size:1.3cqw;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.welcome .we b{display:block;margin-top:.4cqw;font-size:3cqw;font-weight:300;letter-spacing:0;color:var(--ink);text-transform:none}
 </style></head><body>
 <div class="screen" id="screen">
       <canvas id="gl" aria-label="3D moving map"></canvas>
@@ -97,7 +109,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
         </div>
       </div>
       <div class="pa" id="pa" role="status" aria-live="polite"><svg viewBox="0 0 64 64" fill="none" stroke="#5cc8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 26h10l14-12v36L18 38H8z" fill="rgba(92,200,255,.18)"/><path d="M40 24c3 2.5 4.500 5.200 4.500 8s-1.500 5.500-4.500 8"/><path d="M46 17c5 4 7.500 9 7.500 15S51 43 46 47"/></svg><h2>Announcement in progress</h2><div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-      <div class="glare"></div>
+      <div class="welcome" id="wel"><div class="wf" id="wF"></div><h1>Welcome on board</h1>
+<div class="wr"><b id="wO"></b><svg viewBox="0 0 60 30" fill="none" stroke="#5cc8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h54M42 4l14 11-14 11"/></svg><b id="wD"></b></div>
+<div class="we" id="wE" style="display:none">Estimated flight time<b id="wT"></b></div></div>
+<div class="glare"></div>
       <div class="err" id="err">Map unavailable</div>
     </div>
 
@@ -393,17 +408,24 @@ window.addEventListener("message",e=>{
   if(e.origin!==location.origin||!e.data||e.data.papro!=="map")return;
   const d=e.data, m=d.map, f=d.flight||{};
   paShow(!!(m&&m.pa));
-  if(!m)return;
+  if(!m){S=null;welcome(f);return}
   S={lat:m.lat,lon:m.lon,hdg:m.hdg,alt:m.alt,gs:m.gs,oat:m.oat,zulu:m.zulu_s,local:m.local_s,at:performance.now()};
   const ok=[f.origin_lat,f.origin_lon,f.dest_lat,f.dest_lon].every(v=>typeof v==="number");
   setFlight(ok&&f.origin&&f.dest?{origin:f.origin,dest:f.dest,oname:f.origin_name,dname:f.name,olat:f.origin_lat,olon:f.origin_lon,dlat:f.dest_lat,dlon:f.dest_lon,otz:f.origin_tz,dtz:f.dest_tz}:null);
   const k=kindOf(d.title||"",f.aircraft||"");MAPAPI&&MAPAPI.setAircraft(k);
-  update();
+  welcome(f);update();
 });
 setInterval(()=>{if(auto&&FLIGHT)setPage(1-page)},9000);
 setInterval(update,500);
 if(window.parent!==window)window.parent.postMessage({papro:"map-ready"},location.origin);
 
+document.body.classList.add("wel");
+function welcome(f){
+  const on=!S; document.body.classList.toggle("wel",on); if(!on)return;
+  const g=f||{}, oa=AIRPORT[g.origin], da=AIRPORT[g.dest];
+  $("wF").textContent=g.number||g.callsign||""; $("wO").textContent=g.origin||""; $("wD").textContent=g.icao||g.dest||"";
+  const e=g.ete_s>0;$("wE").style.display=e?"":"none";if(e){const m=Math.round(g.ete_s/60);$("wT").textContent=Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"}
+}
 $("home").onclick=()=>{window.parent.postMessage({papro:"map-home"},location.origin)};
 
 </script></body></html>"""
