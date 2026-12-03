@@ -400,7 +400,7 @@ function setFlight(f){
   const oa=AIRPORT[f.origin],da=AIRPORT[f.dest];
   FLIGHT={o:{c:f.origin,n:f.oname||(oa?oa[3]:f.origin),lat:f.olat,lon:f.olon,tz:f.otz},d:{c:f.dest,n:f.dname||(da?da[3]:f.dest),lat:f.dlat,lon:f.dlon,tz:f.dtz}};
   TOTAL=Math.max(1,gcDist(FLIGHT.o,FLIGHT.d));
-  $("rO").textContent=f.origin;$("rD").textContent=f.dest;$("rN").textContent=FLIGHT.d.n;$("pinO").textContent=FLIGHT.o.n;$("pinD").textContent=FLIGHT.d.n;
+  $("rO").textContent=f.oc||f.origin;$("rD").textContent=f.dc||f.dest;$("rN").textContent=FLIGHT.d.n;$("pinO").textContent=FLIGHT.o.n;$("pinD").textContent=FLIGHT.d.n;
   routeEls().forEach(e=>e.style.display="");setPage(0);MAPAPI&&MAPAPI.buildRoute();
 }
 function paShow(on){$("pa").classList.toggle("on",on)}
@@ -411,7 +411,7 @@ window.addEventListener("message",e=>{
   if(!m){S=null;welcome(f);return}
   S={lat:m.lat,lon:m.lon,hdg:m.hdg,alt:m.alt,gs:m.gs,oat:m.oat,zulu:m.zulu_s,local:m.local_s,at:performance.now()};
   const ok=[f.origin_lat,f.origin_lon,f.dest_lat,f.dest_lon].every(v=>typeof v==="number");
-  setFlight(ok&&f.origin&&f.dest?{origin:f.origin,dest:f.dest,oname:f.origin_name,dname:f.name,olat:f.origin_lat,olon:f.origin_lon,dlat:f.dest_lat,dlon:f.dest_lon,otz:f.origin_tz,dtz:f.dest_tz}:null);
+  setFlight(ok&&f.origin&&f.dest?{origin:f.origin,dest:f.dest,oc:f.origin_iata,dc:f.dest_iata,oname:f.origin_name,dname:f.name,olat:f.origin_lat,olon:f.origin_lon,dlat:f.dest_lat,dlon:f.dest_lon,otz:f.origin_tz,dtz:f.dest_tz}:null);
   const k=kindOf(d.title||"",f.aircraft||"");MAPAPI&&MAPAPI.setAircraft(k);
   welcome(f);update();
 });
@@ -423,7 +423,7 @@ document.body.classList.add("wel");
 function welcome(f){
   const on=!S; document.body.classList.toggle("wel",on); if(!on)return;
   const g=f||{}, oa=AIRPORT[g.origin], da=AIRPORT[g.dest];
-  $("wF").textContent=g.number||g.callsign||""; $("wO").textContent=g.origin||""; $("wD").textContent=g.icao||g.dest||"";
+  $("wF").textContent=g.number||g.callsign||""; $("wO").textContent=g.origin_iata||g.origin||""; $("wD").textContent=g.dest_iata||g.dest||"";
   const e=g.ete_s>0;$("wE").style.display=e?"":"none";if(e){const m=Math.round(g.ete_s/60);$("wT").textContent=Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"}
 }
 $("home").onclick=()=>{window.parent.postMessage({papro:"map-home"},location.origin)};

@@ -646,7 +646,14 @@ header p{margin:0;color:var(--muted);font-size:12.5px}
 .card.tight{margin-top:8px!important;margin-bottom:8px!important;padding:10px 18px}
 .card.tight h2.fold{margin:0!important;font-size:16px}.card.tight h2.fold[data-open="1"]{margin-bottom:12px!important}
 .label{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
-.ifeview{position:fixed;inset:0;z-index:50;background:#02060c}.ifeview iframe{width:100%;height:100%;border:0;display:block}
+.ifeview{position:fixed;inset:0;z-index:50;background:#0a0c10;display:flex;align-items:center;justify-content:center}
+.ifebezel{background:linear-gradient(#14181e,#0b0d11);border-radius:26px;padding:18px 18px 10px;box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 0 0 1px #262d36,inset 0 2px 0 #2c343e}
+.ifescreen{position:relative;width:min(calc(100vw - 80px),calc((100vh - 130px)*16/9));aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #000}
+.ifescreen iframe{width:100%;height:100%;border:0;display:block;filter:brightness(var(--bri,1))}
+.ifeoff{position:absolute;inset:0;background:#000;display:none}.ifeoff.on{display:block}
+.ifebar{display:flex;justify-content:center;gap:18px;padding:10px 0 4px}
+.ifebar button{width:42px;height:30px;border-radius:9px;border:1px solid #2a323c;background:linear-gradient(#222831,#181c22);color:#aeb9c6;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ifebar button:hover{color:#fff;border-color:#3a4552}.ifebar button:active{transform:translateY(1px)}
 .herorow{display:flex;gap:16px;align-items:stretch;margin-bottom:26px}.herorow .hero{flex:1;min-width:0;margin-bottom:0}
 .knobbox{flex:none;width:182px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px 10px;background:linear-gradient(#1b1c21,#111216);border-color:#2b2d35}
 .knobbox .kt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9a9ca8;font-weight:600}
@@ -939,7 +946,8 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
     <div class="section-head fold" id="dlhead" role="button" tabindex="0" aria-expanded="true" style="margin-top:32px"><i class="chev">&#9662;</i><h2>Community packs</h2><span id="dlsub"></span></div>
     <div class="packs" id="dlpacks"></div>
   </div>
-  <div id="view-ife" class="ifeview" style="display:none"><iframe id="mapf" title="IFE" allow="fullscreen"></iframe></div>
+  <div id="view-ife" class="ifeview" style="display:none"><div class="ifebezel"><div class="ifescreen"><iframe id="mapf" title="IFE" allow="fullscreen"></iframe><div class="ifeoff" id="ife-off"></div></div>
+    <div class="ifebar"><button id="ife-dim" aria-label="Brightness down"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="ife-pwr" aria-label="Power"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><button id="ife-bri" aria-label="Brightness up"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button></div></div></div>
   <div id="view-test" style="display:none">
     <div class="section-head"><h2>Test your packs</h2><span id="t-sub">Builds the full set of PAs for a flight in a scratch folder, so nothing in the sim changes.</span></div>
     <div class="card" style="padding:16px 16px 30px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">
@@ -1641,7 +1649,11 @@ async function testBuild(rebuild){
   if(r.message){const m=el("div","small",r.message);m.style.cssText="margin:0 0 12px";L.prepend(m)}
   testMark();
 }
-$("#tab-main").onclick=()=>setView("main"); $("#tab-studio").onclick=()=>setView("studio"); $("#tab-dl").onclick=()=>setView("dl"); $("#tab-ife").onclick=()=>setView("ife"); $("#tab-test").onclick=()=>setView("test");
+$("#tab-main").onclick=()=>setView("main"); $("#tab-studio").onclick=()=>setView("studio"); $("#tab-dl").onclick=()=>setView("dl"); (()=>{let bri=1,on=true;try{bri=parseFloat(localStorage.getItem("ife_bri"))||1}catch(e){}
+  const paint=()=>{$("#view-ife").style.setProperty("--bri",bri);$("#ife-off").classList.toggle("on",!on)};
+  const step=d=>{bri=Math.max(.3,Math.min(1.3,Math.round((bri+d)*10)/10));try{localStorage.setItem("ife_bri",bri)}catch(e){}if(!on)on=true;paint()};
+  $("#ife-dim").onclick=()=>step(-.1);$("#ife-bri").onclick=()=>step(.1);$("#ife-pwr").onclick=()=>{on=!on;paint()};paint()})();
+$("#tab-ife").onclick=()=>setView("ife"); $("#tab-test").onclick=()=>setView("test");
 
 function field(label,key,cur,ph,wide){const l=el("label",wide?"wide":"",label);const i=el("input");i.type="text";i.value=cur[key]||"";i.placeholder=ph||"";i.dataset.k=key;l.append(i);return l}
 function skipMenu(btn,c,r){
