@@ -2797,6 +2797,12 @@ def update(cfg: dict, force: bool = False, airline: str | None = None, dest: str
         save_state(state)
         clear_playback()   # PAs left from an earlier flight (another airline's pack) must not play for this one
         return False, f"{code} to {flight['icao']}: no {code} airline pack installed"
+    if playback_target() is not None:   # a fresh folder for every flight: nothing (safety demo, music...) may survive from another airline's pack
+        clear_playback()
+        try:
+            PLAYBACK_DIR.rmdir()   # gone, so the apply starts from the pack's own files plus the generic ones, like the first time
+        except OSError:
+            pass
     message = apply_destination(cfg, code, flight["icao"], variant=variant, arrival=flight.get("arrival"),
                                 target_dir=playback_target())
     if _PLAYBACK["fsl"]:
