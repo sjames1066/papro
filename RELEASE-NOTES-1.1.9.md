@@ -1,7 +1,7 @@
 # PAPro 1.1.9
 
 ## New
-- **Inflight map on the Dashboard.** A seatback-style 3D map shows your flight live: an aircraft model matching the one in the sim, your route, and nearby cities, airports and landmarks. Right-drag pans, left-drag turns and tilts, the wheel zooms, and double-click returns to the Map view; Overview shows the whole route. Two pages (flight times and distance; speed, altitude, outside temperature and heading) switch automatically, and an "Announcement in progress" screen covers the map while a PA plays.
+- **IFE tab.** A full-window seatback-style 3D map shows your flight live: an aircraft model matching the one in the sim, your route, and nearby cities, airports and landmarks. Right-drag pans, left-drag turns and tilts, the wheel zooms, and double-click returns to the Map view; Overview shows the whole route. Two pages (flight times and distance; speed, altitude, outside temperature and heading) switch automatically, and an "Announcement in progress" screen covers the map while a PA plays. The Home button returns to the Dashboard.
 - **What's new window.** The first time you open PAPro after an update, it shows what changed in that version.
 - **Upload menu in Pack Studio.** Upload now has a drop-down: *Upload with SFX* (as before) or *Upload without SFX*, which keeps the cabin sound effect off a prerecorded announcement or safety video track. The choice is remembered for that clip.
 - **iniBuilds A350 / A380:** the first time you load one, PAPro suggests muting the aircraft's own cabin announcements and letting PAPro play the PAs, to avoid double playback.

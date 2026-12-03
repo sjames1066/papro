@@ -646,7 +646,7 @@ header p{margin:0;color:var(--muted);font-size:12.5px}
 .card.tight{margin-top:8px!important;margin-bottom:8px!important;padding:10px 18px}
 .card.tight h2.fold{margin:0!important;font-size:16px}.card.tight h2.fold[data-open="1"]{margin-bottom:12px!important}
 .label{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
-.mapcard{padding:0;overflow:hidden;aspect-ratio:16/9;margin-bottom:26px;background:#02060c}.mapcard iframe{width:100%;height:100%;border:0;display:block}
+.ifeview{position:fixed;inset:0;z-index:50;background:#02060c}.ifeview iframe{width:100%;height:100%;border:0;display:block}
 .herorow{display:flex;gap:16px;align-items:stretch;margin-bottom:26px}.herorow .hero{flex:1;min-width:0;margin-bottom:0}
 .knobbox{flex:none;width:182px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px 10px;background:linear-gradient(#1b1c21,#111216);border-color:#2b2d35}
 .knobbox .kt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9a9ca8;font-weight:600}
@@ -915,7 +915,7 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
     <button class="cog" id="settings" title="Settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01A1.7 1.7 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
   </header>
 
-  <nav class="tabs"><button id="tab-main" class="on">Dashboard</button><button id="tab-dl">Pack Manager</button><button id="tab-studio">Pack Studio</button><button id="tab-test">Test</button><div class="h-signs" id="signs"></div></nav>
+  <nav class="tabs"><button id="tab-main" class="on">Dashboard</button><button id="tab-dl">Pack Manager</button><button id="tab-studio">Pack Studio</button><button id="tab-ife">IFE</button><button id="tab-test">Test</button><div class="h-signs" id="signs"></div></nav>
   <div id="view-main">
   <div class="card updbar" id="updbar" style="display:none"><div><b id="upd-t"></b><span id="upd-s"></span></div><button class="primary" id="upd-go">Download</button></div>
   <div id="packupd"></div>
@@ -925,7 +925,6 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
         <svg class="kscale" viewBox="0 0 140 140" id="kscale"></svg>
         <div class="kcap"><div class="kptr" id="kptr"></div><i class="kl">&#8249;</i><i class="kr">&#8250;</i></div></div>
       <div class="kpa" id="kpa">PA</div><div class="kv" id="kvol">70%</div><div class="kst" id="kst"></div><div class="kbtn"><button class="ghost" id="kskip" style="display:none">Skip PA</button><button class="ghost" id="kreplay" style="display:none">Replay last PA</button></div></aside></div>
-  <section class="card mapcard" id="mapcard" style="display:none"><iframe id="mapf" title="Flight map" allow="fullscreen"></iframe></section>
   <div class="keepopen slim" id="keep-note"><button class="keepx" id="keep-x" title="Close this reminder" aria-label="Close this reminder">&times;</button><b>Keep PAPro running during your flight</b><span>It builds the landing announcement with the real local time once you have landed. Leave it in the tray until you have parked.</span>
     <label class="keepno"><input type="checkbox" id="keep-never"> Don't remind me again</label></div>
 
@@ -940,6 +939,7 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
     <div class="section-head fold" id="dlhead" role="button" tabindex="0" aria-expanded="true" style="margin-top:32px"><i class="chev">&#9662;</i><h2>Community packs</h2><span id="dlsub"></span></div>
     <div class="packs" id="dlpacks"></div>
   </div>
+  <div id="view-ife" class="ifeview" style="display:none"><iframe id="mapf" title="IFE" allow="fullscreen"></iframe></div>
   <div id="view-test" style="display:none">
     <div class="section-head"><h2>Test your packs</h2><span id="t-sub">Builds the full set of PAs for a flight in a scratch folder, so nothing in the sim changes.</span></div>
     <div class="card" style="padding:16px 16px 30px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">
@@ -1541,8 +1541,8 @@ document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>api("open",{wh
 
 // ---------------------------------------------------------------- Pack Studio
 let airportFilter="", airportUnrec=false, view="main", studioSig="", recState=null, openGroups=new Set(["Boarding"]), playing=null;
-function setView(v){view=v;for(const n of ["main","studio","dl","test"]){$("#view-"+n).style.display=v===n?"":"none";$("#tab-"+n).classList.toggle("on",v===n)}
-  if(v==="studio"){studioSig="";renderStudio()} if(v==="test")testInit()}
+function setView(v){view=v;for(const n of ["main","studio","dl","ife","test"]){$("#view-"+n).style.display=v===n?"":"none";$("#tab-"+n).classList.toggle("on",v===n)}
+  if(v==="studio"){studioSig="";renderStudio()} if(v==="test")testInit(); if(v==="ife"){const f=$("#mapf");if(!f.getAttribute("src"))f.setAttribute("src","/map");renderMap()}}
 let tOpts=null,tKey="",tAudio=null,tRows=[],tIdx=-1,tPlaylist=false,tBusy=false,tPaused=false;
 function tMsg(t){const L=$("#t-list");L.innerHTML="";L.appendChild(el("div","tmsg",t))}
 let tSig="",tAllTypes=[];
@@ -1641,7 +1641,7 @@ async function testBuild(rebuild){
   if(r.message){const m=el("div","small",r.message);m.style.cssText="margin:0 0 12px";L.prepend(m)}
   testMark();
 }
-$("#tab-main").onclick=()=>setView("main"); $("#tab-studio").onclick=()=>setView("studio"); $("#tab-dl").onclick=()=>setView("dl"); $("#tab-test").onclick=()=>setView("test");
+$("#tab-main").onclick=()=>setView("main"); $("#tab-studio").onclick=()=>setView("studio"); $("#tab-dl").onclick=()=>setView("dl"); $("#tab-ife").onclick=()=>setView("ife"); $("#tab-test").onclick=()=>setView("test");
 
 function field(label,key,cur,ph,wide){const l=el("label",wide?"wide":"",label);const i=el("input");i.type="text";i.value=cur[key]||"";i.placeholder=ph||"";i.dataset.k=key;l.append(i);return l}
 function skipMenu(btn,c,r){
@@ -1657,13 +1657,11 @@ function pid(c){return {icao:c.icao,voice:c.voice}}
 async function studio(name,data){const r=await api("studio_"+name,data);await refreshNow();return r}
 let mapReady=false;
 function renderMap(){
-  const card=$("#mapcard"), m=snap&&snap.map;
-  card.style.display=m?"":"none";
-  if(!m)return;
-  const f=$("#mapf"); if(!f.getAttribute("src"))f.setAttribute("src","/map");
-  if(mapReady&&f.contentWindow)f.contentWindow.postMessage({papro:"map",map:m,flight:snap.flight||{},title:(snap.aircraft&&snap.aircraft.title)||""},location.origin);
+  const f=$("#mapf"), m=snap&&snap.map;
+  if(!mapReady||!f.contentWindow)return;
+  f.contentWindow.postMessage({papro:"map",map:m||null,flight:(snap&&snap.flight)||{},title:(snap&&snap.aircraft&&snap.aircraft.title)||""},location.origin);
 }
-window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.papro==="map-ready"){mapReady=true;renderMap()}});
+window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.papro==="map-ready"){mapReady=true;renderMap()}else if(e.data.papro==="map-home")setView("main")});
 async function refreshNow(){try{const r=await fetch("/api/state",{headers:{"X-Token":TOKEN}});snap=await r.json();studioSig="";renderStudio()}catch(e){}}
 
 function wavBlob(chunks,rate){

@@ -1,7 +1,7 @@
-"""The Dashboard's seatback map: one page, shown in a frame on the Dashboard and fed by it (see papro_mapdata.py for the assets)."""
+"""The IFE tab's seatback map: one page, shown full window in a frame and fed by the app (see papro_mapdata.py for the assets)."""
 
 MAP_PAGE = r"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PAPro map</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PAPro IFE</title>
 <style>
 /* layout: one 16:9 seatback screen in a bezel; a 3D globe fills it, a glass card on the left carries the flight numbers */
 :root{
@@ -69,6 +69,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
         <button class="tab" role="tab" aria-selected="false" data-p="1">Speed &amp; altitude</button>
       </div>
       <div class="views" aria-label="View">
+        <button class="tab" id="home" type="button">Home</button>
         <button class="tab on" id="vFollow" type="button">Map</button>
         <button class="tab" id="vRoute" type="button">Overview</button>
       </div>
@@ -402,5 +403,7 @@ window.addEventListener("message",e=>{
 setInterval(()=>{if(auto&&FLIGHT)setPage(1-page)},9000);
 setInterval(update,500);
 if(window.parent!==window)window.parent.postMessage({papro:"map-ready"},location.origin);
+
+$("home").onclick=()=>{window.parent.postMessage({papro:"map-home"},location.origin)};
 
 </script></body></html>"""
