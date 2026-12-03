@@ -126,6 +126,26 @@ class NativeWindow:
             self._show_now()
         threading.Thread(target=self._watch, daemon=True).start()
 
+    def open_stream(self, url: str, title: str) -> bool:
+        """Open a streaming service in its own window (same sign-ins as PAPro's window, so the user logs in once)."""
+        try:
+            existing = getattr(self, "stream_win", None)
+            if existing is not None:
+                try:
+                    existing.load_url(url)
+                    existing.restore()
+                    existing.show()
+                    return True
+                except Exception:
+                    self.stream_win = None
+            win = self.webview.create_window(title, url, width=self.size[0], height=self.size[1], maximized=True, min_size=(820, 560))
+            win.events.closed += lambda: setattr(self, "stream_win", None)
+            self.stream_win = win
+            return True
+        except Exception:
+            log.exception("Could not open %s", title)
+            return False
+
     def _closing(self):
         if self.quitting:
             return True

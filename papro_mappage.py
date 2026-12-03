@@ -61,6 +61,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @media (prefers-reduced-motion:reduce){.eq span{animation:none;height:60%}}
 .err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);z-index:3;background:#02060c}
 
+.ifehome{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4cqw;background:radial-gradient(ellipse at 50% 35%,#103250,#02060c 78%)}
+body.ifeh .ifehome{display:flex}
+body.ifeh .tabs,body.ifeh #vFollow,body.ifeh #vRoute,body.ifeh #home,body.ifeh .card,body.ifeh .pin,body.ifeh #labels{display:none!important}
+.ifehome h2{margin:0;font-size:3.4cqw;font-weight:300;letter-spacing:.3em;text-transform:uppercase;color:var(--ink)}
+.ifehome .tiles{display:flex;gap:2.6cqw}
+.ifehome .t{width:19cqw;height:12cqw;border-radius:1.4cqw;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;font-size:2.1cqw;font-weight:400;letter-spacing:.04em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;cursor:pointer;backdrop-filter:blur(6px);transition:transform .15s,border-color .15s,background .15s}
+.ifehome .t:hover{transform:translateY(-.3cqw);border-color:var(--accent);background:rgba(92,200,255,.12)}
+.ifehome .t svg{width:4cqw;height:4cqw;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ifehome .corner{position:absolute;top:2.4cqw;right:2.4cqw}
+.ifehome .corner.l{right:auto;left:2.4cqw}
+.ifehome [hidden]{display:none!important}
+
 .welcome{position:absolute;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4cqw;background:radial-gradient(ellipse at 50% 40%,#0f3350,#03080f 75%)}
 body.wel .welcome{display:flex}
 body.wel .tabs,body.wel #vFollow,body.wel #vRoute,body.wel .card,body.wel .pin,body.wel #labels{display:none!important}
@@ -109,7 +121,14 @@ body.wel .tabs,body.wel #vFollow,body.wel #vRoute,body.wel .card,body.wel .pin,b
         </div>
       </div>
       <div class="pa" id="pa" role="status" aria-live="polite"><svg viewBox="0 0 64 64" fill="none" stroke="#5cc8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 26h10l14-12v36L18 38H8z" fill="rgba(92,200,255,.18)"/><path d="M40 24c3 2.5 4.500 5.200 4.500 8s-1.500 5.500-4.500 8"/><path d="M46 17c5 4 7.500 9 7.500 15S51 43 46 47"/></svg><h2>Announcement in progress</h2><div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-      <div class="welcome" id="wel"><div class="wf" id="wF"></div><h1>Welcome on board</h1>
+      <div class="ifehome" id="ifeh">
+<button class="tab corner l" id="ihBack" type="button" hidden>Back</button><button class="tab corner" id="ihDash" type="button">Dashboard</button>
+<h2 id="ihT">PAPro IFE</h2>
+<div class="tiles" id="ihMain"><button class="t" id="ihMap" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Flight Map</button>
+<button class="t" id="ihEnt" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9.5v4l3.5-2z"/><path d="M8 21h8"/></svg>Entertainment</button></div>
+<div class="tiles" id="ihSvc" hidden><button class="t" data-svc="netflix" type="button">Netflix</button><button class="t" data-svc="disney" type="button">Disney+</button><button class="t" data-svc="paramount" type="button">Paramount+</button></div>
+</div>
+<div class="welcome" id="wel"><div class="wf" id="wF"></div><h1>Welcome on board</h1>
 <div class="wr"><b id="wO"></b><svg viewBox="0 0 60 30" fill="none" stroke="#5cc8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h54M42 4l14 11-14 11"/></svg><b id="wD"></b></div>
 <div class="we" id="wE" style="display:none">Estimated flight time<b id="wT"></b></div></div>
 <div class="glare"></div>
@@ -278,7 +297,7 @@ $("vFollow").onclick=viewFollow;$("vRoute").onclick=viewRoute;
 /* mouse and touch */
 const scr=$("screen"); let drag=null;
 scr.addEventListener("contextmenu",e=>e.preventDefault());
-scr.addEventListener("pointerdown",e=>{if(e.target.closest(".card,.tab"))return;drag={x:e.clientX,y:e.clientY,btn:e.button};scr.setPointerCapture(e.pointerId);scr.classList.add("drag")});
+scr.addEventListener("pointerdown",e=>{if(e.target.closest(".card,.tab,.ifehome"))return;drag={x:e.clientX,y:e.clientY,btn:e.button};scr.setPointerCapture(e.pointerId);scr.classList.add("drag")});
 scr.addEventListener("pointerup",e=>{drag=null;scr.classList.remove("drag")});
 scr.addEventListener("pointermove",e=>{
   if(!drag)return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
@@ -292,7 +311,7 @@ scr.addEventListener("pointermove",e=>{
   }
 });
 scr.addEventListener("wheel",e=>{e.preventDefault();V.tDist=null;V.dist=Math.max(.012,Math.min(4,V.dist*Math.exp(e.deltaY*.0012)))},{passive:false});
-scr.addEventListener("dblclick",e=>{if(!e.target.closest(".card,.tab"))viewFollow()});
+scr.addEventListener("dblclick",e=>{if(!e.target.closest(".card,.tab,.ifehome"))viewFollow()});
 /* screen pins */
 function pin(el,a){const v=toVec(a.lat,a.lon,1.001),p=v.clone().project(cam),vis=v.clone().normalize().dot(cam.position.clone().normalize())>1/cam.position.length()+.02&&p.z<1;
   el.style.display=vis?"block":"none";el.style.left=((p.x+1)/2*100)+"%";el.style.top=((1-p.y)/2*100)+"%"}
@@ -426,6 +445,16 @@ function welcome(f){
   $("wF").textContent=g.number||g.callsign||""; $("wO").textContent=g.origin_iata||g.origin||""; $("wD").textContent=g.dest_iata||g.dest||"";
   const e=g.ete_s>0;$("wE").style.display=e?"":"none";if(e){const m=Math.round(g.ete_s/60);$("wT").textContent=Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"}
 }
-$("home").onclick=()=>{window.parent.postMessage({papro:"map-home"},location.origin)};
+
+function ifeView(v){
+  document.body.classList.toggle("ifeh",v!=="map");
+  $("ihMain").hidden=v==="ent";$("ihSvc").hidden=v!=="ent";$("ihBack").hidden=v!=="ent";$("ihDash").hidden=v==="ent";
+  $("ihT").textContent=v==="ent"?"Entertainment":"PAPro IFE";
+}
+ifeView("home");
+$("home").onclick=()=>ifeView("home");
+$("ihMap").onclick=()=>ifeView("map");$("ihEnt").onclick=()=>ifeView("ent");$("ihBack").onclick=()=>ifeView("home");
+$("ihDash").onclick=()=>window.parent.postMessage({papro:"map-home"},location.origin);
+document.querySelectorAll("#ihSvc .t").forEach(b=>b.onclick=()=>window.parent.postMessage({papro:"stream",service:b.dataset.svc},location.origin));
 
 </script></body></html>"""
