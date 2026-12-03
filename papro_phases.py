@@ -292,6 +292,7 @@ CLIMB_GAP_S = 45.0               # a pause in the climb (level-off for a step) t
 CRUISE_LEVEL_S = 300.0
 CRUISE_LEVEL_BAND_FT = 150.0
 CRUISE_MATCH_FT = 300.0
+CRUISE_PLAN_BAND_FT = 4000.0   # "level for a while" only means Cruise within this much of the filed cruise altitude
 DESCENT_DROP_FT = 3000.0
 APPROACH_NM = 25.0
 AT_ORIGIN_NM = 5.0                 # on the ground this close to the departure airport (and far from the destination): the flight is yet to start
@@ -547,6 +548,8 @@ class PhaseTracker:
                 elif t - self.level_since >= CRUISE_LEVEL_S:
                     level_ok = True
                 at_plan = bool(self.cruise_ft) and alt >= self.cruise_ft - CRUISE_MATCH_FT
+                if level_ok and self.cruise_ft and alt < self.cruise_ft - CRUISE_PLAN_BAND_FT:
+                    level_ok = False   # levelled off low (6,000 ft in a 36,000 ft plan): not cruise
                 if (at_plan or level_ok) and self.rank >= R["Initial climb"] and agl > 1000:
                     self._go("Cruise")
                 # descent / approach

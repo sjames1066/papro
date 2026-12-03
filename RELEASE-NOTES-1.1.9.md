@@ -10,3 +10,4 @@
 - PAPro no longer starts a PA while MSFS is still on the flight planner, world map or hangar screens: it waits until a flight is actually loaded.
 - PAs from a previously used airline (boarding music, the safety demo, any announcement the new pack doesn't have) no longer play with the current airline's pack: PAPro starts from a clean playback folder for every flight.
 - **Doors to automatic (arm doors) timing.** It now plays 8 seconds after Boarding complete once every door is shut and the beacon is on (or the parking brake is released, when the aircraft has no beacon reading).
+- **Cruise phase** is no longer triggered by levelling off at a low altitude (for example 6,000 ft): when the SimBrief plan has a cruise altitude, "level for 5 minutes" only counts within 4,000 ft of it.
