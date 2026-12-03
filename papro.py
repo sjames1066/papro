@@ -639,6 +639,8 @@ def _flight_from_plan(data: dict) -> dict:
         "dest_lat": _number(dest.get("pos_lat")), "dest_lon": _number(dest.get("pos_long")),
         "origin_lat": _number((data.get("origin") or {}).get("pos_lat")), "origin_lon": _number((data.get("origin") or {}).get("pos_long")),
         "cruise_ft": _number((data.get("general") or {}).get("initial_altitude")),
+        "origin_name": str((data.get("origin") or {}).get("name", "")).strip(),
+        "origin_tz": _tz_hours((data.get("origin") or {}), data), "dest_tz": _tz_hours(dest, data),
         **flight_labels(data),
     }
 
@@ -668,6 +670,14 @@ def _number(value) -> float | None:
         return float(str(value).strip())
     except ValueError:
         return None
+
+
+def _tz_hours(place: dict, data: dict) -> float | None:
+    """An airport's UTC offset in hours from the SimBrief plan (None when it does not say)."""
+    offset = next((n for n in (_number(place.get(k)) for k in ("timezone", "utc_offset", "tz_offset", "gmt_offset")) if n is not None), None)
+    if offset is not None and abs(offset) > 24:
+        offset /= 3600
+    return offset
 
 
 def arrival_clock(data: dict) -> str | None:
@@ -2782,7 +2792,8 @@ def update(cfg: dict, force: bool = False, airline: str | None = None, dest: str
     shown = {"airline": code, "dest": flight["icao"], "origin": flight.get("origin", ""), "name": flight.get("name", ""),
              "number": flight.get("number", ""), "callsign": flight.get("callsign", ""), "aircraft": flight.get("aircraft", ""),
              "dest_lat": flight.get("dest_lat"), "dest_lon": flight.get("dest_lon"),
-             "origin_lat": flight.get("origin_lat"), "origin_lon": flight.get("origin_lon"), "cruise_ft": flight.get("cruise_ft")}
+             "origin_lat": flight.get("origin_lat"), "origin_lon": flight.get("origin_lon"), "cruise_ft": flight.get("cruise_ft"),
+             "origin_name": flight.get("origin_name", ""), "origin_tz": flight.get("origin_tz"), "dest_tz": flight.get("dest_tz")}
     if state.get("flight") != shown:
         state["flight"] = shown
         save_state(state)
@@ -2994,6 +3005,15 @@ class UIMixin:
         self.ui.open_window()
 
     # data for the page
+    def map_state(self):
+        """What the Dashboard's seatback map needs (None while no flight is loaded in the sim)."""
+        pos = getattr(self, "map_pos", None)
+        if not pos or not getattr(self, "aircraft", None):
+            return None
+        player = getattr(self, "player", None)
+        name = str(getattr(player, "playing", "") or "").lower() if player is not None else ""
+        return {**pos, "pa": bool(name) and "music" not in name}
+
     def ui_snapshot(self) -> dict:
         try:
             cfg = load_config()
@@ -3132,6 +3152,7 @@ class UIMixin:
             "aircraft": getattr(self, "aircraft", None),
             "signs": getattr(self, "signs", None) if getattr(self, "aircraft", None) else None,
             "phase": self.phase_info(),
+            "map": self.map_state(),
             "update_checked": int(getattr(self, "update_checked", 0) * 1000),
             "logo_v": self.logo_version,
             "installs_done": self.installs_done,
@@ -4671,11 +4692,16 @@ class TrayApp(UIMixin):
             log.info("Sim view: %s (camera state %s)", "flying" if flying else "menus / flight planning - PAPro waits", cam)
             self._flying = flying
         if not flying:
+            self.map_pos = None
             # SimConnect is up while MSFS shows the flight planner / world map / hangar: nothing is flying, so play nothing and
             # start the phase detection afresh once a flight really loads
             self.tracker = self.phases = None
             self._swap_seeded, self._detect_t0, self._last_phase = False, None, None
             return
+        lat, lon = reading.get("lat"), reading.get("lon")
+        self.map_pos = None if lat is None or lon is None else {
+            "lat": float(lat), "lon": float(lon), "hdg": float(reading.get("heading") or 0.0), "alt": float(reading.get("alt") or 0.0),
+            "gs": float(reading.get("gs") or 0.0), "oat": reading.get("oat"), "local_s": reading.get("sim_local_s"), "zulu_s": reading.get("zulu_s"), "ground": bool(reading.get("on_ground"))}
         tracker = getattr(self, "tracker", None)
         if tracker is None:
             tracker = self.tracker = PhaseTracker()

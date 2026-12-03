@@ -199,12 +199,14 @@ class SimWatcher:
             "no_smoking": self._no_smoking(requests, g),   # 0 = off, 1 = on, 2 = auto (None: the aircraft does not report it)
             "seatbelt_gate": "pmdg" in getattr(self, "_title_low", "") or ("fss" in getattr(self, "_title_low", "") and ("e1" in getattr(self, "_title_low", "") or "embraer" in getattr(self, "_title_low", ""))),
             "camera": self._lvar(requests, "CAMERA STATE"),   # 2-10 = flying; 12 world map / planner, 13-15 hangar and loading
+            "zulu_s": g("ZULU_TIME"),   # seconds since midnight UTC (the map's clocks)
             "sim_local_s": g("LOCAL_TIME"),   # seconds since midnight, local time at the aircraft
             "eng_running": any(known) if known else None,
             "eng_all": all(known) if len(known) >= 2 else None,   # both engines running
             "fmgc_phase": self._lvar(requests, "L:A32NX_FMGC_FLIGHT_PHASE"),
             "lat": g("PLANE_LATITUDE"), "lon": g("PLANE_LONGITUDE"),
             "heading": g("PLANE_HEADING_DEGREES_TRUE", "PLANE_HEADING_DEGREES_MAGNETIC"),
+            "oat": g("AMBIENT_TEMPERATURE"),   # outside air temperature, degrees C (the map screen)
             "door_open": self._doors_open(requests),
             "gsx_boarding": self._lvar(requests, "L:FSDT_GSX_BOARDING_STATE"),      # 5 = boarding, 6 = done
             "gsx_deboarding": self._lvar(requests, "L:FSDT_GSX_DEBOARDING_STATE"),  # 5 = deboarding

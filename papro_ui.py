@@ -29,7 +29,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import papro_mapdata
 from papro_fonts import INTER
+from papro_mappage import MAP_PAGE
 
 log = logging.getLogger("papro")
 
@@ -293,6 +295,12 @@ class UIServer:
                     elif path.startswith("/logo/"):
                         data, mime = server.backend.ui_logo(path[6:].split(".")[0].upper())
                         self._send(200, data, mime)
+                    elif path == "/map":
+                        self._send(200, MAP_PAGE.replace("__TOKEN__", server.token).encode("utf-8"), "text/html; charset=utf-8")
+                    elif path == "/map/three.js":
+                        self._send(200, papro_mapdata.three_js(), "text/javascript; charset=utf-8")
+                    elif path == "/map/data.js":
+                        self._send(200, papro_mapdata.data_js(), "text/javascript; charset=utf-8")
                     elif path == "/icon.png":
                         self._send(200, server.backend.ui_icon(), "image/png")
                     elif path == "/studio/logo":  # the pack's own logo, for the preview
@@ -638,6 +646,7 @@ header p{margin:0;color:var(--muted);font-size:12.5px}
 .card.tight{margin-top:8px!important;margin-bottom:8px!important;padding:10px 18px}
 .card.tight h2.fold{margin:0!important;font-size:16px}.card.tight h2.fold[data-open="1"]{margin-bottom:12px!important}
 .label{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+.mapcard{padding:0;overflow:hidden;aspect-ratio:16/9;margin-bottom:26px;background:#02060c}.mapcard iframe{width:100%;height:100%;border:0;display:block}
 .herorow{display:flex;gap:16px;align-items:stretch;margin-bottom:26px}.herorow .hero{flex:1;min-width:0;margin-bottom:0}
 .knobbox{flex:none;width:182px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px 10px;background:linear-gradient(#1b1c21,#111216);border-color:#2b2d35}
 .knobbox .kt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9a9ca8;font-weight:600}
@@ -916,6 +925,7 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
         <svg class="kscale" viewBox="0 0 140 140" id="kscale"></svg>
         <div class="kcap"><div class="kptr" id="kptr"></div><i class="kl">&#8249;</i><i class="kr">&#8250;</i></div></div>
       <div class="kpa" id="kpa">PA</div><div class="kv" id="kvol">70%</div><div class="kst" id="kst"></div><div class="kbtn"><button class="ghost" id="kskip" style="display:none">Skip PA</button><button class="ghost" id="kreplay" style="display:none">Replay last PA</button></div></aside></div>
+  <section class="card mapcard" id="mapcard" style="display:none"><iframe id="mapf" title="Flight map" allow="fullscreen"></iframe></section>
   <div class="keepopen slim" id="keep-note"><button class="keepx" id="keep-x" title="Close this reminder" aria-label="Close this reminder">&times;</button><b>Keep PAPro running during your flight</b><span>It builds the landing announcement with the real local time once you have landed. Leave it in the tray until you have parked.</span>
     <label class="keepno"><input type="checkbox" id="keep-never"> Don't remind me again</label></div>
 
@@ -1645,6 +1655,15 @@ function skipMenu(btn,c,r){
 }
 function pid(c){return {icao:c.icao,voice:c.voice}}
 async function studio(name,data){const r=await api("studio_"+name,data);await refreshNow();return r}
+let mapReady=false;
+function renderMap(){
+  const card=$("#mapcard"), m=snap&&snap.map;
+  card.style.display=m?"":"none";
+  if(!m)return;
+  const f=$("#mapf"); if(!f.getAttribute("src"))f.setAttribute("src","/map");
+  if(mapReady&&f.contentWindow)f.contentWindow.postMessage({papro:"map",map:m,flight:snap.flight||{},title:(snap.aircraft&&snap.aircraft.title)||""},location.origin);
+}
+window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.papro==="map-ready"){mapReady=true;renderMap()}});
 async function refreshNow(){try{const r=await fetch("/api/state",{headers:{"X-Token":TOKEN}});snap=await r.json();studioSig="";renderStudio()}catch(e){}}
 
 function wavBlob(chunks,rate){
@@ -2284,7 +2303,7 @@ async function tick(){
   try{
     const r=await fetch("/api/state",{headers:{"X-Token":TOKEN,"X-View":(view==="studio"&&!document.hidden)?"studio":""}}); snap=await r.json();
     $("#auto").classList.toggle("on",!!snap.auto); $("#ver").textContent="PAPro v"+(snap.version||"");
-    renderHero(); renderKnob(); renderKeep(); renderUpd(); renderPackUpd(); renderJob(); renderStudio(); renderPacks(); if($("#m-manage").classList.contains("show"))renderManage(); renderAliases(); renderWelcome(); renderWhatsNew(); renderIni(); renderPrompt();
+    renderHero(); renderKnob(); renderKeep(); renderUpd(); renderPackUpd(); renderJob(); renderStudio(); renderPacks(); if($("#m-manage").classList.contains("show"))renderManage(); renderAliases(); renderWelcome(); renderWhatsNew(); renderIni(); renderPrompt(); renderMap();
     if(importWatch){const busy=(snap.packs||[]).some(p=>p.task&&p.task.kind==="install");
       if(busy)importWatch.seen=true;
       if(!busy&&(snap.installs_done||0)>importWatch.n){importWatch=null;setView("main");toast("Pack imported",4000)}   // finished: back to the Dashboard
