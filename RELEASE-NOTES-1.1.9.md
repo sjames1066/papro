@@ -1,6 +1,7 @@
 # PAPro 1.1.9
 
 ## New
+- **Sharper IFE map.** Coastlines and country borders are drawn from much more detailed data, with extra fine detail redrawn wherever you zoom in. Place names now stay put while you pan and zoom, and they no longer vanish when zoomed right in.
 - **Refresh gets the latest SimBrief plan.** The Dashboard's Refresh button now asks SimBrief again before it rebuilds the announcements.
 - **IFE tab.** A full-window seatback-style 3D map shows your flight live: an aircraft model matching the one in the sim, your route, and nearby cities, airports and landmarks. Right-drag pans, left-drag turns and tilts, the wheel zooms, and double-click returns to the Map view; Overview shows the whole route. Two pages (flight times and distance; speed, altitude, outside temperature and heading) switch automatically, and an "Announcement in progress" screen covers the map while a PA plays. The Home button returns to the Dashboard. The screen sits in a seatback TV surround with brightness and power buttons, and shows a "Welcome on board" screen (flight number, route, estimated flight time) when MSFS is not connected. With no sim connection it shows a "Welcome on board" screen with the flight number, route and estimated flight time from your SimBrief plan.
 - **What's new window.** The first time you open PAPro after an update, it shows what changed in that version.

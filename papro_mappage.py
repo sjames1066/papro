@@ -72,6 +72,7 @@ body.wel .tabs,body.wel #vFollow,body.wel #vRoute,body.wel .card,body.wel .pin,b
 .welcome .wn{font-size:1.5cqw;color:var(--muted)}
 .welcome .we{margin-top:1.6cqw;font-size:1.3cqw;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .welcome .we b{display:block;margin-top:.4cqw;font-size:3cqw;font-weight:300;letter-spacing:0;color:var(--ink);text-transform:none}
+.lbl{transition:opacity .25s}.lbl.off{opacity:0!important}
 </style></head><body>
 <div class="screen" id="screen">
       <canvas id="gl" aria-label="3D moving map"></canvas>
@@ -120,7 +121,10 @@ body.wel .tabs,body.wel #vFollow,body.wel #vRoute,body.wel .card,body.wel .pin,b
 <script>
 
 const DATA = window.PAPRO_MAP;
-const LAND = DATA.land.map(s=>s.split(" ").map(p=>{const q=p.split(",");return [+q[0],+q[1]]}));
+function decodeLines(a,q){return a.map(s=>{const p=s.split(" "),n=p.length,o=new Float32Array(n*2);let x=0,y=0;for(let i=0;i<n;i++){const k=p[i].indexOf(",");x+=+p[i].slice(0,k);y+=+p[i].slice(k+1);o[2*i]=x*q;o[2*i+1]=y*q}return o})}
+function unwrapLine(a){const o=new Float32Array(a.length);let prev=null,off=0;for(let i=0;i<a.length;i+=2){let l=a[i]+off;if(prev!==null&&Math.abs(l-prev)>180){off+=l>prev?-360:360;l=a[i]+off}o[i]=l;o[i+1]=a[i+1];prev=l}
+  let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(let i=0;i<o.length;i+=2){const l=o[i],t=o[i+1];if(l<a0)a0=l;if(l>a1)a1=l;if(t<b0)b0=t;if(t>b1)b1=t}o.bb=[a0,a1,b0,b1];return o}
+const LAND = decodeLines(DATA.land10,DATA.q).map(unwrapLine), BORD = decodeLines(DATA.borders10,DATA.q).map(unwrapLine);
 const R=Math.PI/180, $=id=>document.getElementById(id);
 let FLIGHT=null, TOTAL=1, prog=0, page=0, auto=true, MAPAPI=null;
 
@@ -216,21 +220,66 @@ scene.add(new THREE.AmbientLight(0x8aa4c4,.9));
 // stars
 {const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){const v=toVec(Math.asin(Math.random()*2-1)/R,Math.random()*360,30);p.set([v.x,v.y,v.z],i*3)}
  const gg=new THREE.BufferGeometry();gg.setAttribute("position",new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(gg,new THREE.PointsMaterial({color:0xffffff,size:.06,sizeAttenuation:true,transparent:true,opacity:.8})))}
-// globe texture drawn from the coastline data
-function landTexture(){
-  const W=4096,H=2048,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+// globe: sharp coastlines from Natural Earth 10m data, drawn big once, and again in fine detail around wherever you look
+const SHIFTS=[-360,0,360];
+function paintMap(x,P,view,k){const mp=.9*k;
+  const land=new Path2D(), bord=new Path2D();
+  for(const ring of LAND){const b=ring.bb;for(const sh of SHIFTS){
+    if(b[1]+sh<view[0]||b[0]+sh>view[1]||b[3]<view[2]||b[2]>view[3])continue;
+    let lx=0,ly=0;for(let i=0;i<ring.length;i+=2){const p=P(ring[i]+sh,ring[i+1]);if(i){if(Math.abs(p[0]-lx)+Math.abs(p[1]-ly)<mp&&i<ring.length-2)continue;land.lineTo(p[0],p[1])}else land.moveTo(p[0],p[1]);lx=p[0];ly=p[1]}land.closePath()}}
+  x.strokeStyle="rgba(110,200,235,.07)";x.lineWidth=5*k;x.stroke(land);
+  x.fillStyle="#5a8369";x.fill(land,"evenodd");
+  for(const ln of BORD){const b=ln.bb;for(const sh of SHIFTS){
+    if(b[1]+sh<view[0]||b[0]+sh>view[1]||b[3]<view[2]||b[2]>view[3])continue;
+    let lx=0,ly=0;for(let i=0;i<ln.length;i+=2){const p=P(ln[i]+sh,ln[i+1]);if(i){if(Math.abs(p[0]-lx)+Math.abs(p[1]-ly)<mp&&i<ln.length-2)continue;bord.lineTo(p[0],p[1])}else bord.moveTo(p[0],p[1]);lx=p[0];ly=p[1]}}}
+  x.strokeStyle="rgba(235,245,240,.32)";x.lineWidth=.9*k;x.stroke(bord);
+  x.strokeStyle="rgba(222,244,235,.75)";x.lineWidth=1.1*k;x.stroke(land);
+}
+function landTexture(W){
+  const H=W/2,k=W/4096,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   const sea=x.createLinearGradient(0,0,0,H);sea.addColorStop(0,"#0e3d63");sea.addColorStop(.5,"#0f4a78");sea.addColorStop(1,"#0e3d63");x.fillStyle=sea;x.fillRect(0,0,W,H);
   const X=lo=>(lo+180)/360*W, Y=la=>(90-la)/180*H;
-  x.strokeStyle="rgba(190,225,255,.10)";x.lineWidth=1;x.beginPath();for(let la=-75;la<=75;la+=15){x.moveTo(0,Y(la));x.lineTo(W,Y(la))}for(let lo=-180;lo<=180;lo+=15){x.moveTo(X(lo),0);x.lineTo(X(lo),H)}x.stroke();
-  x.fillStyle="#58806a";x.strokeStyle="rgba(215,240,230,.55)";x.lineWidth=1.2;
-  for(const ring of LAND){
-    const u=[];let prev=null,off=0;for(const [lo,la] of ring){let l=lo+off;if(prev!==null&&Math.abs(l-prev)>180){off+=l>prev?-360:360;l=lo+off}u.push([l,la]);prev=l}
-    for(const sh of [-360,0,360]){x.beginPath();u.forEach(([l,la],i)=>{const px=X(l+sh),py=Y(la);i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.fill();x.stroke()}
-  }
+  x.strokeStyle="rgba(190,225,255,.10)";x.lineWidth=1*k;x.beginPath();for(let la=-75;la<=75;la+=15){x.moveTo(0,Y(la));x.lineTo(W,Y(la))}for(let lo=-180;lo<=180;lo+=15){x.moveTo(X(lo),0);x.lineTo(X(lo),H)}x.stroke();
+  paintMap(x,(lo,la)=>[X(lo),Y(la)],[-540,540,-90,90],k);
   const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
 }
-const globe=new THREE.Mesh((()=>{const g=new THREE.SphereGeometry(1,128,96);g.rotateX(Math.PI/2);return g})(),new THREE.MeshStandardMaterial({map:landTexture(),roughness:.95,metalness:0}));
+const globe=new THREE.Mesh((()=>{const g=new THREE.SphereGeometry(1,128,96);g.rotateX(Math.PI/2);return g})(),new THREE.MeshStandardMaterial({map:landTexture(2048),roughness:.95,metalness:0}));
 scene.add(globe);
+setTimeout(()=>{const old=globe.material.map;globe.material.map=landTexture(renderer.capabilities.maxTextureSize>=8192?8192:4096);globe.material.needsUpdate=true;old.dispose()},400);   // a quick first picture, then the sharp one
+// the fine-detail patch: a high-resolution picture of the area in view, redrawn when you stop moving
+const DW=2048, GN=40, dcan=document.createElement("canvas");dcan.width=dcan.height=DW;
+const dtex=new THREE.CanvasTexture(dcan);dtex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const dgeo=new THREE.BufferGeometry(), dpos=new Float32Array((GN+1)*(GN+1)*3), duv=new Float32Array((GN+1)*(GN+1)*2), didx=[];
+for(let j=0;j<=GN;j++)for(let i=0;i<=GN;i++){duv[(j*(GN+1)+i)*2]=i/GN;duv[(j*(GN+1)+i)*2+1]=1-j/GN;
+  if(i<GN&&j<GN){const a=j*(GN+1)+i,b=a+1,c=a+GN+1,d=c+1;didx.push(a,c,b,b,c,d)}}
+dgeo.setAttribute("position",new THREE.BufferAttribute(dpos,3));dgeo.setAttribute("uv",new THREE.BufferAttribute(duv,2));dgeo.setIndex(didx);
+const dmesh=new THREE.Mesh(dgeo,new THREE.MeshStandardMaterial({map:dtex,roughness:.95,metalness:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+dmesh.visible=false;dmesh.frustumCulled=false;scene.add(dmesh);
+let det=null;   // {lat,lon,hs} of what the patch shows now
+function detailWanted(){const f=V.F,lat=Math.asin(Math.max(-1,Math.min(1,f.z)))/R,lon=Math.atan2(f.y,f.x)/R;return {lat,lon,hs:Math.max(1,Math.min(60,V.dist*57.3*2.6))}}
+function buildDetail(w){
+  const cl=Math.max(.17,Math.cos(w.lat*R)), hl=Math.min(170,w.hs/cl), hs=w.hs, lat0=w.lat, lon0=w.lon;
+  const x=dcan.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="source-over";x.clearRect(0,0,DW,DW);
+  const sea=x.createLinearGradient(0,0,0,DW);sea.addColorStop(0,"#0e3d63");sea.addColorStop(.5,"#0f4a78");sea.addColorStop(1,"#0e3d63");x.fillStyle=sea;x.fillRect(0,0,DW,DW);
+  const sx=DW/(2*hl), sy=DW/(2*hs);
+  paintMap(x,(lo,la)=>[(lo-lon0)*sx+DW/2,(lat0-la)*sy+DW/2],[lon0-hl*1.05,lon0+hl*1.05,lat0-hs*1.05,lat0+hs*1.05],1.25);
+  x.globalCompositeOperation="destination-out";const F=DW*.09;
+  for(const [x0,y0,x1,y1,rx,ry,rw,rh] of [[0,0,F,0,0,0,F,DW],[DW,0,DW-F,0,DW-F,0,F,DW],[0,0,0,F,0,0,DW,F],[0,DW,0,DW-F,0,DW-F,DW,F]]){
+    const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(rx,ry,rw,rh)}
+  x.globalCompositeOperation="source-over";dtex.needsUpdate=true;
+  let n=0;for(let j=0;j<=GN;j++)for(let i=0;i<=GN;i++){const la=lat0+hs-(j/GN)*2*hs, lo=lon0-hl+(i/GN)*2*hl;const v=toVec(la,lo,1.0002);dpos[n++]=v.x;dpos[n++]=v.y;dpos[n++]=v.z}
+  dgeo.attributes.position.needsUpdate=true;dgeo.computeVertexNormals();
+  det={lat:lat0,lon:lon0,hs:hs};dmesh.visible=true;
+}
+let detT=0;
+function detailTick(settled){
+  const w=detailWanted();
+  if(Math.abs(w.lat)>78||w.hs>=45){dmesh.visible=false;det=null;return}
+  const now=performance.now();
+  const off=det?gcDist({lat:det.lat,lon:det.lon},w)/60*57.3/ det.hs:9;   // how far the view centre drifted, in patch half-spans
+  const stale=!det||off>.3||w.hs/det.hs>1.5||w.hs/det.hs<.62;
+  if(stale&&(settled||!det||off>.9)&&now-detT>250){detT=now;buildDetail(w)}
+}
 { // atmosphere glow
   const m=new THREE.ShaderMaterial({transparent:true,side:THREE.BackSide,depthWrite:false,blending:THREE.AdditiveBlending,
     vertexShader:"varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -296,53 +345,76 @@ scr.addEventListener("dblclick",e=>{if(!e.target.closest(".card,.tab"))viewFollo
 /* screen pins */
 function pin(el,a){const v=toVec(a.lat,a.lon,1.001),p=v.clone().project(cam),vis=v.clone().normalize().dot(cam.position.clone().normalize())>1/cam.position.length()+.02&&p.z<1;
   el.style.display=vis?"block":"none";el.style.left=((p.x+1)/2*100)+"%";el.style.top=((1-p.y)/2*100)+"%"}
-/* labels: cities, countries, seas, landmarks and airports around the view, thinned out so they never overlap */
-const now2=()=>performance.now(); let lastLbl=0;
+/* labels: cities, countries, seas, landmarks and airports around the view. The set is chosen when the view settles and then only glides with the map, so names never dance while you pan */
+const now2=()=>performance.now();
 const CAND=[];
 DATA.cities.forEach(c=>CAND.push({t:"city",n:c[0],lat:c[1],lon:c[2],s:c[3],v:toVec(c[1],c[2],1.0006)}));
 DATA.countries.forEach(c=>CAND.push({t:"country",n:c[0],lat:c[1],lon:c[2],s:c[3]*1e6,v:toVec(c[1],c[2],1.0006)}));
 DATA.features.forEach(c=>CAND.push({t:c[3],n:c[0],lat:c[1],lon:c[2],s:c[3]==="poi"?9000:c[3]==="sea"?3000:2500,v:toVec(c[1],c[2],1.0006)}));
 DATA.airports.forEach(c=>CAND.push({t:"apt",n:c[3]+" ("+c[0]+")",lat:c[1],lon:c[2],s:20,v:toVec(c[1],c[2],1.0006)}));
+CAND.forEach(c=>{c.big=c.t==="city"&&c.s>=2000;c.el=null;c.on=false});
 const near=(c,a)=>Math.abs(c.lat-a.lat)<.35&&Math.abs(c.lon-a.lon)<.5;
-const lblBox=$("labels"), pool=[]; const MAXL=34;
-function labels(){
+const lblBox=$("labels"); const MAXL=34;
+const chosen=new Set();
+function ensureEl(c){
+  if(c.el)return c.el;
+  const e=document.createElement("div");e.className="lbl "+c.t+(c.big?" big":"")+" off";
+  e.innerHTML=(c.t==="city"||c.t==="poi"||c.t==="apt"?"<i></i>":"")+c.n;lblBox.appendChild(e);c.el=e;c.w=e.offsetWidth||c.n.length*scr.clientWidth*.011;return e;
+}
+function chooseLabels(){
   const d=V.dist, cp=cam.position, cpn=cp.clone().normalize(), hor=1/cp.length(), F=V.F.clone().normalize();
   const thr=Math.cos(Math.min(3.0,Math.max(.03,d*1.5+(V.follow?0:.35))));
   const minPop=d<.3?100:d<.8?400:d<1.8?1500:5000, W=scr.clientWidth, H=scr.clientHeight, px=W*.0135;
   const list=[];
   for(const c of CAND){
     if(c.v.dot(F)<thr)continue;
-    if(c.t==="city"&&(c.s<minPop||(FLIGHT&&(near(c,FLIGHT.o)||near(c,FLIGHT.d)))))continue;
+    if(c.t==="city"&&(c.s<minPop||(FLIGHT&&((FLIGHT&&(near(c,FLIGHT.o)||near(c,FLIGHT.d)))))))continue;
     if(c.t==="apt"&&d>.2)continue;
     if(c.t==="country"&&(d<.15||c.s<(d<1?.2e6:1.0e6)))continue;
     if(c.t==="sea"&&d<.12)continue; if(c.t==="land"&&(d<.06||d>2.5))continue; if(c.t==="poi"&&d>1.4)continue;
-    if(c.v.dot(cpn)<hor+.02)continue;
+    if(c.v.dot(cpn)<hor+(1-hor)*.15)continue;
     list.push(c);
   }
-  list.sort((a,b)=>b.s-a.s);
-  const boxes=[], shown=[];
+  list.sort((a,b)=>b.s*(b.on?2.5:1)-a.s*(a.on?2.5:1));   // what is already shown keeps its place unless something clearly bigger needs it
+  const boxes=[], shown=new Set();
   const hide=[document.querySelector(".card").getBoundingClientRect()], sr=scr.getBoundingClientRect();
   for(const c of list){
-    if(shown.length>=MAXL)break;
+    if(shown.size>=MAXL)break;
     const p=c.v.clone().project(cam); if(p.z>1)continue;
     const x=(p.x+1)/2*W, y=(1-p.y)/2*H; if(x<8||x>W-8||y<H*.1||y>H-8)continue;
-    let big=c.t==="city"&&c.s>=2000;
-    const w=(c.n.length*(c.t==="country"?1.1:.6)+2)*px*(big?1.25:1), h=px*1.6*(big?1.25:1);
-    const b=[x-(c.t==="city"||c.t==="poi"||c.t==="apt"?px*.5:w/2),y-h/2,w+px,h];
+    ensureEl(c); const h=px*1.7*(c.big?1.25:1), w=c.w+px*.6, pt=c.t==="city"||c.t==="poi"||c.t==="apt";
+    const b=[pt?x-px*.5:x-w/2,y-h/2,w,h];
     let hit=false;
     for(const o of boxes){if(b[0]<o[0]+o[2]&&b[0]+b[2]>o[0]&&b[1]<o[1]+o[3]&&b[1]+b[3]>o[1]){hit=true;break}}
     if(!hit)for(const r of hide){const rx=r.left-sr.left,ry=r.top-sr.top;if(b[0]<rx+r.width&&b[0]+b[2]>rx&&b[1]<ry+r.height&&b[1]+b[3]>ry){hit=true;break}}
     if(hit)continue;
-    boxes.push(b); shown.push({c,x,y,big});
+    boxes.push(b); shown.add(c);
   }
-  for(let i=0;i<MAXL;i++){
-    let e=pool[i]; if(!e){e=document.createElement("div");lblBox.appendChild(e);pool[i]=e}
-    const s=shown[i]; if(!s){e.style.display="none";continue}
-    const c=s.c, cls="lbl "+c.t+(s.big?" big":""); if(e.className!==cls)e.className=cls;
-    const html=(c.t==="city"||c.t==="poi"||c.t==="apt"?"<i></i>":"")+c.n; if(e._h!==html){e.innerHTML=html;e._h=html}
-    const off=(c.t==="city"||c.t==="poi"||c.t==="apt")?"0,-50%":"-50%,-50%";
-    e.style.display="block"; e.style.transform="translate("+(s.x-(off==="0,-50%"?scr.clientWidth*.004:0))+"px,"+s.y+"px) translate("+off+")";
+  for(const c of chosen)if(!shown.has(c)){c.on=false;if(c.el)c.el.classList.add("off");chosen.delete(c)}
+  for(const c of shown){if(!c.on){c.on=true;c.el.classList.remove("off");chosen.add(c)}}
+}
+function placeLabels(){   // every frame: just follow the map
+  const cp=cam.position, cpn=cp.clone().normalize(), hor=1/cp.length(), W=scr.clientWidth, H=scr.clientHeight;
+  for(const c of chosen){
+    const e=c.el, p=c.v.clone().project(cam), x=(p.x+1)/2*W, y=(1-p.y)/2*H;
+    const vis=p.z<1&&c.v.dot(cpn)>=hor+(1-hor)*.08&&x>-40&&x<W+40&&y>-20&&y<H+20;
+    if(!vis){if(e._v!==0){e.style.visibility="hidden";e._v=0}continue}
+    if(e._v!==1){e.style.visibility="";e._v=1}
+    const pt=c.t==="city"||c.t==="poi"||c.t==="apt";
+    e.style.transform="translate("+Math.round((x-(pt?W*.004:0))*2)/2+"px,"+Math.round(y*2)/2+"px) translate("+(pt?"0,-50%":"-50%,-50%")+")";
   }
+}
+let lastMoveAt=0, lastChoose=-1e9, dirty=true, sig=null;
+function labelsFrame(){
+  const now=now2(), f=V.F, s=[V.dist,V.pitch,V.psi,V.yawOff];
+  let moving=!sig||s.some((v,i)=>Math.abs(v-sig[i])>1e-5);
+  if(!moving&&sig.f&&f.angleTo(sig.f)>.0025*Math.max(.05,V.dist))moving=true;
+  s.f=f.clone();sig=s;
+  if(moving){lastMoveAt=now;dirty=true}
+  const settled=now-lastMoveAt>220;
+  if(settled&&(dirty||now-lastChoose>2500)){chooseLabels();lastChoose=now;dirty=false}
+  placeLabels();
+  return settled;
 }
 /* loop */
 let st=null;
@@ -354,7 +426,7 @@ function tick(){
   if(Math.abs(prog-lastRoute)>.004){updateRoute(prog);lastRoute=prog}
   if(V.follow){const a=V.dist*.3*Math.max(.3,Math.cos(V.pitch)+.4);V.F.copy(fr.u).multiplyScalar(Math.cos(a)).add(fr.f.clone().multiplyScalar(Math.sin(a))).normalize()}
   if(V.tF){V.F.lerp(V.tF,.08).normalize()} if(V.tDist){V.dist+=(V.tDist-V.dist)*.08;if(Math.abs(V.tDist-V.dist)<.002)V.tDist=null}
-  camPlace(); if(now2()-lastLbl>160){lastLbl=now2();labels()} if(FLIGHT){pin($("pinO"),FLIGHT.o);pin($("pinD"),FLIGHT.d)}
+  camPlace(); {const settled=labelsFrame();detailTick(settled)} if(FLIGHT){pin($("pinO"),FLIGHT.o);pin($("pinD"),FLIGHT.d)}
   renderer.render(scene,cam); requestAnimationFrame(tick);
 }
 setAircraft(planeKey);
@@ -426,6 +498,7 @@ function welcome(f){
   $("wF").textContent=g.number||g.callsign||""; $("wO").textContent=g.origin_iata||g.origin||""; $("wD").textContent=g.dest_iata||g.dest||"";
   const e=g.ete_s>0;$("wE").style.display=e?"":"none";if(e){const m=Math.round(g.ete_s/60);$("wT").textContent=Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"}
 }
+
 $("home").onclick=()=>{window.parent.postMessage({papro:"map-home"},location.origin)};
 
 </script></body></html>"""
