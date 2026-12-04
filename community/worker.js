@@ -5,6 +5,8 @@
 //   POST /rate              json {id, stars 1-5, rater_key}                        -> one vote per install, can be changed
 //   POST /claim             json {code, author_key}                               -> a pack is handed to a new PAPro install
 //   POST /withdraw          json {id, author_key}                                 -> the author removes their own pack
+//   POST /diag              text/plain diagnostics report (max 400 KB)           -> {id, url}; kept 7 days, readable only by its unguessable address
+//   GET  /diag/<id>.txt     one report
 //   GET  /admin             your review page (Authorization: Bearer ADMIN_TOKEN, or ?token=)
 //   POST /admin/approve|reject|remove/<id>
 // Bindings: PACKS (R2 bucket), ADMIN_TOKEN (secret), AUTO_APPROVE ("1" to skip review), PUBLIC_URL (this worker's address).
@@ -239,6 +241,16 @@ async function act(a,id){const r=await fetch("/admin/"+a+"/"+id,{method:"POST",h
 if(a==="transfer"){const j=await r.json();prompt("Give the author this code (works once, for 7 days):",j.code);return}location.reload()}</script>`, { headers: { "content-type": "text/html; charset=utf-8" } });
 }
 
+async function diagUpload(req, env) {
+  const body = await req.text();
+  if (!body || body.length > 400 * 1024) return json({ error: "report too large or empty" }, 400);
+  const id = hex(crypto.getRandomValues(new Uint8Array(12)));
+  await env.PACKS.put(`diag/${id}.txt`, body);
+  const old = await env.PACKS.list({ prefix: "diag/" });   // reports are kept for 7 days
+  for (const o of old.objects) if (Date.now() - new Date(o.uploaded).getTime() > 7 * 864e5) await env.PACKS.delete(o.key);
+  return json({ ok: true, id, url: `${env.PUBLIC_URL}/diag/${id}.txt` });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), path = url.pathname;
@@ -251,6 +263,9 @@ export default {
       if (m) { const o = await env.PACKS.get(`logos/${m[1]}.png`); return o ? new Response(o.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600" } }) : json({ error: "not found" }, 404); }
       m = path.match(/^\/samples\/([a-z0-9-]+)\.ogg$/);
       if (m) { const o = await env.PACKS.get(`samples/${m[1]}.ogg`); return o ? new Response(o.body, { headers: { "content-type": "audio/ogg", "cache-control": "no-cache", "access-control-allow-origin": "*" } }) : json({ error: "not found" }, 404); }
+      m = path.match(/^\/diag\/([0-9a-f]{24})\.txt$/);
+      if (m) { const o = await env.PACKS.get(`diag/${m[1]}.txt`); return o ? new Response(o.body, { headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "no-store" } }) : json({ error: "not found" }, 404); }
+      if (path === "/diag" && req.method === "POST") return await diagUpload(req, env);
       if (path === "/submit" && req.method === "POST") return await submit(req, env, ctx);
       if (path === "/rate" && req.method === "POST") return await rate(req, env);
       if (path === "/claim" && req.method === "POST") return await claim(req, env);

@@ -4,7 +4,7 @@ FCAC is now **PAPro**. Fenix A320 still gets its PAs by file swap; other aircraf
 
 ## 1.1.9
 ### New
-- **Log tab.** The log has its own tab and updates live inside PAPro (no Notepad). **Send diagnostics** copies a report (version, settings with secrets hidden, what the sim reports, the end of the log) to the clipboard and saves it as diagnostics.txt.
+- **Log tab.** The log has its own tab and updates live inside PAPro (no Notepad). **Send diagnostics** uploads a report (version, settings with secrets hidden, what the sim reports, the end of the log) to the community service and copies its private link; the report is kept for 7 days. If the upload fails, the report itself is copied. It is also saved as diagnostics.txt.
 - **Aircraft chip colours.** The Dashboard aircraft chip is green for aircraft PAPro is programmed for (Fenix A320, FSLabs A32X, PMDG 737, iFly 737 MAX, FlyByWire A32NX, FSS E-Jets, iniBuilds A350/A380) and yellow, marked untested, for any other.
 - **No cabin-lights-dim PA in daylight.** The dim lights announcements (before takeoff and before landing) now play only at dusk, night and dawn, judged by the sun's height at the aircraft's position and the sim's time.
 - **Esc leaves the IFE.** Pressing Esc on the IFE tab, including while an announcement is playing, returns to the Dashboard.

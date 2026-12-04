@@ -3523,6 +3523,8 @@ class UIMixin:
             self.run_task(f"Restoring {icao}", lambda: restore_original(load_config(), kind, icao))
         elif name == "author_key":
             return self.author_key_action(str(data.get("do", "")), str(data.get("value", "")))
+        elif name == "send_diag":
+            return self.send_diag()
         elif name == "rate_pack":
             return self.rate_pack(str(data.get("id", "")), int(data.get("stars") or 0))
         elif name == "import_url":
@@ -3922,6 +3924,19 @@ class UIMixin:
                 return {"error": str(body.get("error") or "The code was not accepted.")}
             return {"ok": True, "name": body.get("name", ""), "voice": body.get("voice", "")}
         return {"error": "Unknown request."}
+
+    def send_diag(self) -> dict:
+        """Uploads the diagnostics report to the community service; returns its address (unguessable, kept 7 days)."""
+        text = self.ui_diag()
+        base = str(load_config().get("community_url", COMMUNITY_URL)).rsplit("/", 1)[0]
+        try:
+            reply = requests.post(base + "/diag", data=text.encode("utf-8"), headers={"content-type": "text/plain; charset=utf-8"}, timeout=30)
+            body = reply.json()
+        except (requests.RequestException, ValueError) as exc:
+            return {"error": f"Could not reach the service: {exc}", "text": text}
+        if reply.status_code != 200 or not body.get("ok"):
+            return {"error": str(body.get("error") or "The report was not accepted."), "text": text}
+        return {"ok": True, "url": body["url"]}
 
     def rate_pack(self, pack_id: str, stars: int) -> dict:
         """Your 1-5 star vote for a community pack (one per PAPro install; vote again to change it)."""

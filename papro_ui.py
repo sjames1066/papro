@@ -1567,9 +1567,11 @@ document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>api("open",{wh
 let airportFilter="", airportUnrec=false, view="main", studioSig="", recState=null, openGroups=new Set(["Boarding"]), playing=null;
 function setView(v){view=v;for(const n of ["main","studio","dl","ife","test","log"]){$("#view-"+n).style.display=v===n?"":"none";$("#tab-"+n).classList.toggle("on",v===n)}
   if(v==="log")logStart();else logStop(); if(v==="studio"){studioSig="";renderStudio()} if(v==="test")testInit(); if(v==="ife"){const f=$("#mapf");if(!f.getAttribute("src"))f.setAttribute("src","/map");renderMap()}}
-$("#send-diag").onclick=async()=>{try{const t=await (await fetch("/api/diag",{headers:{"X-Token":TOKEN}})).text();
-  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}
-  toast("Diagnostics copied")}catch(e){toast("Could not make the report")}};
+const copyText=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}};
+$("#send-diag").onclick=async()=>{const b=$("#send-diag");b.disabled=true;try{const r=await api("send_diag");
+  if(r&&r.ok){await copyText(r.url);toast("Sent. Link copied")}
+  else{const t=r&&r.text||await (await fetch("/api/diag",{headers:{"X-Token":TOKEN}})).text();await copyText(t);toast("Could not upload. Report copied instead")}}
+  catch(e){toast("Could not make the report")}b.disabled=false};
 let logPos=null,logTimer=null;
 async function logPoll(){const box=$("#logtxt");try{const r=await (await fetch("/api/log"+(logPos===null?"":"?pos="+logPos),{headers:{"X-Token":TOKEN}})).json();
   const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;if(r.reset||logPos===null)box.textContent="";

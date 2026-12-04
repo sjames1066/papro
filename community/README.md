@@ -23,3 +23,6 @@ Authors prove a pack is theirs with a private key PAPro keeps on their PC, so th
 2. `wrangler secret put RESEND_API_KEY` and paste the key.
 3. `wrangler secret put NOTIFY_EMAIL` and type your email address. It must be the email you signed up to Resend with (until you add your own domain there).
 4. `wrangler deploy`
+
+## Diagnostics
+`POST /diag` stores a PAPro diagnostics report (max 400 KB) in the bucket and returns an unguessable link (`/diag/<id>.txt`). Reports are deleted after 7 days, whenever a new one arrives. Redeploy with `wrangler deploy` to enable it.
