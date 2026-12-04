@@ -1018,8 +1018,8 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
   <div class="row" style="margin-top:16px"><button class="primary" id="ini-ok">Got it</button></div>
 </div></div>
 <div class="modal" id="m-fss"><div class="dialog" style="width:520px;max-height:88vh;overflow:auto">
-  <h3>FSS E-Jets: turn Passenger Announcements off</h3>
-  <p>The FSS E-Jets have passenger announcements of their own. To avoid hearing two PAs at once, set Passenger Announcements to OFF in the aircraft's options and let PAPro handle them.</p>
+  <h3>FSS E-Jets: turn Passenger Announcements and Cabin Music off</h3>
+  <p>The FSS E-Jets have passenger announcements of their own. To avoid hearing two PAs or two sets of music at once, set Passenger Announcements and Cabin Music to OFF in the aircraft's options and let PAPro handle them.</p>
   <div class="row" style="margin-top:16px"><button class="primary" id="fss-ok">Got it</button></div>
 </div></div>
 <div class="modal" id="m-welcome"><div class="dialog" style="width:580px;max-height:92vh;overflow:auto">
