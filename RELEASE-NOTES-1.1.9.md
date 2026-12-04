@@ -1,6 +1,9 @@
 # PAPro 1.1.9
 
 ## New
+- **Aircraft chip colours.** The Dashboard aircraft chip is green for aircraft PAPro is programmed for (Fenix A320, FSLabs A32X, PMDG 737, iFly 737 MAX, FlyByWire A32NX, FSS E-Jets, iniBuilds A350/A380) and yellow, marked untested, for any other.
+- **Log tab.** The log has its own tab and updates live inside PAPro (no Notepad). **Send diagnostics** uploads a report (version, settings with secrets hidden, what the sim reports, the end of the log) to the community service and copies its private link; the report is kept for 7 days. If the upload fails, the report itself is copied. It is also saved as diagnostics.txt.
+- **FSS E-Jets notice.** When an FSS E-Jet loads, PAPro recommends setting the aircraft's Passenger Announcements and Cabin Music to OFF so you don't hear them twice.
 - **No cabin-lights-dim PA in daylight.** The dim lights announcements (before takeoff and before landing) now play only at dusk, night and dawn, judged by the sun's height at the aircraft's position and the sim's time.
 - **Esc leaves the IFE.** Pressing Esc on the IFE tab, including while an announcement is playing, returns to the Dashboard.
 - **IFE map polish.** New, smaller aircraft models with realistic proportions, land colours and texture by region, a day and night side with city lights, and airport names without ICAO codes.
