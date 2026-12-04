@@ -1,6 +1,7 @@
 # PAPro 1.1.9
 
 ## New
+- **No cabin-lights-dim PA in daylight.** The dim lights announcements (before takeoff and before landing) now play only at dusk, night and dawn, judged by the sun's height at the aircraft's position and the sim's time.
 - **Esc leaves the IFE.** Pressing Esc on the IFE tab, including while an announcement is playing, returns to the Dashboard.
 - **IFE map polish.** New, smaller aircraft models with realistic proportions, land colours and texture by region, a day and night side with city lights, and airport names without ICAO codes.
 - **IFE arrival screen.** Once you have landed and are parked, the IFE shows "Welcome to" the destination city over a photo of the city, with the local time and a Home button.

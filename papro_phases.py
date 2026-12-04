@@ -12,10 +12,13 @@ after_landing, disarm_doors, deboard_start, deboard_complete.
 
 from __future__ import annotations
 
+import datetime as _dt
+import math as _math
 from typing import Callable
 
 WELCOME_AFTER_S = 15          # parked, engines off for this long -> the welcome aboard
 ARM_DOORS_AFTER_S = 8         # after "boarding complete"
+DIM_SUN_ELEV_MAX_DEG = 3.0   # the cabin-lights-dim PA is only for dusk, night and dawn: sun more than this above the horizon = daylight, no PA
 SAFETY_SPEED_KT = 2.0         # moving (pushback / taxi) after boarding complete -> safety briefing
 LINEUP_MAX_KT = 35.0          # landing light on at or below this ground speed, before takeoff -> take seats / lights / cabin secure
 AFTER_TAKEOFF_AGL_FT = 1500.0
@@ -29,6 +32,18 @@ SEATBELT_ON_COOLDOWN_S = 600
 SEATBELT_ON_MAX_DESCENT_FPM = 300.0   # the turbulence PA only when not descending faster than this
 DEBOARD_AFTER_S = 5           # parked after landing for this long -> doors / deboarding
 DEBOARD_COMPLETE_AFTER_S = 120
+
+
+def sun_elevation(lat, lon, zulu_s, today=None):
+    """Sun height above the horizon in degrees (to within about a degree) at the aircraft's position and the sim's UTC time of day;
+    None when the sim did not give them."""
+    if lat is None or lon is None or zulu_s is None:
+        return None
+    today = today or _dt.datetime.now(_dt.timezone.utc)
+    decl = -23.44 * _math.cos(2 * _math.pi / 365 * (today.timetuple().tm_yday + 10))
+    ha = ((float(zulu_s) / 3600 + float(lon) / 15) - 12) * 15
+    la, de, h = _math.radians(float(lat)), _math.radians(decl), _math.radians(ha)
+    return _math.degrees(_math.asin(max(-1.0, min(1.0, _math.sin(la) * _math.sin(de) + _math.cos(la) * _math.cos(de) * _math.cos(h)))))
 
 
 class PhaseEngine:
@@ -61,6 +76,14 @@ class PhaseEngine:
         if key not in self.done:
             self.done.add(key)
             self.fire_cb(key)
+
+    def _fire_dim(self, key: str, r: dict) -> None:
+        """Cabin lights dim: said only at dusk, at night and at dawn. In daylight it is marked done without playing."""
+        elev = sun_elevation(r.get("lat"), r.get("lon"), r.get("zulu_s"))
+        if elev is not None and elev > DIM_SUN_ELEV_MAX_DEG:
+            self.done.add(key)
+        else:
+            self._fire(key)
 
     @staticmethod
     def _truthy(value):
@@ -182,7 +205,7 @@ class PhaseEngine:
                 self._fire("safety")
             if landing_light is True and gs <= LINEUP_MAX_KT and "safety" in self.done:
                 self._fire("takeoff_seats")
-                self._fire("takeoff_dim")
+                self._fire_dim("takeoff_dim", r)
                 self._fire("takeoff_secured")
         # ---- in the air --------------------------------------------------------------------------------
         if not ground:
@@ -215,13 +238,13 @@ class PhaseEngine:
                     self.done.add("descent")   # the sign never came on: no descent PA this late, but the landing ones still follow
                 if self.cruise_seen and "descent" in self.done and agl <= LANDING_PREP_AGL_FT:
                     self._fire("landing_seats")
-                    self._fire("landing_dim")
+                    self._fire_dim("landing_dim", r)
                     self._fire("landing_secured")
                 elif not self.cruise_seen and vs is not None and vs <= -300 and agl <= LANDING_PREP_AGL_FT and agl > 500 and self.flown \
                         and "seatbelt_off" in self.done:
                     self._fire("descent")   # a short flight that never reached 20,000 ft
                     self._fire("landing_seats")
-                    self._fire("landing_dim")
+                    self._fire_dim("landing_dim", r)
                     self._fire("landing_secured")
         # ---- parked after landing ----------------------------------------------------------------------
         if ground and self.landed:
