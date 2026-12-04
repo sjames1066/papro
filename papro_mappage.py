@@ -585,6 +585,8 @@ function welcome(f){
   const e=g.ete_s>0;$("wE").style.display=e?"":"none";if(e){const m=Math.round(g.ete_s/60);$("wT").textContent=Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"}
 }
 
+document.addEventListener("keydown",e=>{if(e.key==="Escape")window.parent.postMessage({papro:"map-home"},location.origin)});
+
 $("home").onclick=()=>{window.parent.postMessage({papro:"map-home"},location.origin)};
 
 </script></body></html>"""

@@ -1682,6 +1682,7 @@ function renderMap(){
   if(!mapReady||!f.contentWindow)return;
   f.contentWindow.postMessage({papro:"map",map:m||null,flight:(snap&&snap.flight)||{},title:(snap&&snap.aircraft&&snap.aircraft.title)||"",phase:(snap&&snap.phase&&snap.phase.name)||""},location.origin);
 }
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&view==="ife")setView("main")});
 window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.papro==="map-ready"){mapReady=true;renderMap()}else if(e.data.papro==="map-home")setView("main")});
 async function refreshNow(){try{const r=await fetch("/api/state",{headers:{"X-Token":TOKEN}});snap=await r.json();studioSig="";renderStudio()}catch(e){}}
 
