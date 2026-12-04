@@ -3240,6 +3240,48 @@ class UIMixin:
         self.logo_version += 1
         return {"ok": True}
 
+    def ui_log(self, pos: int | None) -> dict:
+        """The log file for the Log tab: the last ~200 KB first, then only what was added since `pos`."""
+        try:
+            size = LOG_PATH.stat().st_size
+            start = max(0, size - 200_000) if pos is None or pos > size or pos < 0 else pos
+            with open(LOG_PATH, "rb") as f:
+                f.seek(start)
+                data = f.read(size - start)
+            return {"size": size, "reset": pos is None or pos > size or pos < 0,
+                    "text": data.decode("utf-8", "replace")}
+        except OSError:
+            return {"size": 0, "reset": True, "text": ""}
+
+    def ui_diag(self) -> str:
+        """A text report for remote diagnosis: versions, settings (secrets removed), what the sim reports, the end of the log.
+        Also saved as diagnostics.txt beside the log."""
+        import platform
+        out = [f"PAPro {VERSION}", f"{platform.platform()}  Python {platform.python_version()}",
+               time.strftime("Report made %Y-%m-%d %H:%M:%S %z"), ""]
+        try:
+            cfg = {k: ("<hidden>" if re.search(r"key|token|pass|secret|pwd", k, re.I) else v) for k, v in load_config().items()}
+            out += ["== Settings ==", json.dumps(cfg, indent=2, default=str), ""]
+        except Exception as exc:   # noqa: BLE001
+            out += [f"== Settings == unreadable: {exc}", ""]
+        try:
+            snap = self.ui_snapshot()
+            keep = {k: snap.get(k) for k in ("flight", "aircraft", "phase", "map", "settings", "status") if k in snap}
+            out += ["== Now ==", json.dumps(keep, indent=2, default=str)[:6000], ""]
+        except Exception as exc:   # noqa: BLE001
+            out += [f"== Now == unavailable: {exc}", ""]
+        try:
+            tail = LOG_PATH.read_bytes()[-120_000:].decode("utf-8", "replace").splitlines()[-600:]
+        except OSError:
+            tail = ["(no log)"]
+        out += ["== Log (last lines) =="] + tail
+        text = "\n".join(out)
+        try:
+            (DATA_DIR / "diagnostics.txt").write_text(text, encoding="utf-8")
+        except OSError:
+            pass
+        return text
+
     def ui_logo(self, icao: str) -> tuple[bytes, str]:
         try:
             return logo_png(load_config(), check_airline_code(icao)), "image/png"

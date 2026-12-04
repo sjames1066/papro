@@ -293,6 +293,11 @@ class UIServer:
                         if self.headers.get("X-View") == "studio":   # Pack Studio is on screen: PAPro keeps quiet while someone records
                             server.backend.studio_seen()
                         self._json(200, server.backend.ui_snapshot())
+                    elif path == "/api/diag":
+                        self._send(200, server.backend.ui_diag().encode("utf-8"), "text/plain; charset=utf-8")
+                    elif path == "/api/log":
+                        q = parse_qs(parsed.query).get("pos", [""])[0]
+                        self._json(200, server.backend.ui_log(int(q) if q.lstrip("-").isdigit() else None))
                     elif path.startswith("/logo/"):
                         data, mime = server.backend.ui_logo(path[6:].split(".")[0].upper())
                         self._send(200, data, mime)
@@ -630,6 +635,8 @@ body{background:transparent;
      color:var(--text);font:400 14px/1.5 'Inter',system-ui,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;
      font-feature-settings:'cv11','ss01'}
 .wrap{max-width:860px;margin:0 auto;padding:26px 28px 18px;min-height:100vh;display:flex;flex-direction:column}
+.logtop{display:flex;justify-content:flex-end;margin-bottom:10px}
+.logtxt{margin:0;height:calc(100vh - 195px);overflow:auto;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font:12px/1.5 Consolas,"Cascadia Mono",monospace;color:var(--text);white-space:pre-wrap;word-break:break-word;user-select:text}
 .logbar{margin-top:auto;padding-top:22px;text-align:center}.logbar button{font-size:12px;padding:5px 16px}
 .verbar{padding-top:10px;text-align:center;font-size:12px;font-weight:500;color:var(--faint);letter-spacing:.04em}
 header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
@@ -931,7 +938,7 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
     <button class="cog" id="settings" title="Settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01A1.7 1.7 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
   </header>
 
-  <nav class="tabs"><button id="tab-main" class="on">Dashboard</button><button id="tab-dl">Pack Manager</button><button id="tab-studio">Pack Studio</button><button id="tab-ife">IFE</button><button id="tab-test">Test</button><div class="h-signs" id="signs"></div></nav>
+  <nav class="tabs"><button id="tab-main" class="on">Dashboard</button><button id="tab-dl">Pack Manager</button><button id="tab-studio">Pack Studio</button><button id="tab-ife">IFE</button><button id="tab-test">Test</button><button id="tab-log">Log</button><div class="h-signs" id="signs"></div></nav>
   <div id="view-main">
   <div class="card updbar" id="updbar" style="display:none"><div><b id="upd-t"></b><span id="upd-s"></span></div><button class="primary" id="upd-go">Download</button></div>
   <div id="packupd"></div>
@@ -957,6 +964,7 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
   </div>
   <div id="view-ife" class="ifeview" style="display:none"><div class="ifebezel"><div class="ifescreen"><iframe id="mapf" title="IFE" allow="fullscreen"></iframe><div class="ifeoff" id="ife-off"></div></div>
     <div class="ifebar"><button id="ife-dim" aria-label="Brightness down"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="ife-pwr" aria-label="Power"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><button id="ife-bri" aria-label="Brightness up"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button></div></div></div>
+  <div id="view-log" style="display:none"><div class="logtop"><button class="ghost" id="send-diag">Send diagnostics</button></div><pre id="logtxt" class="logtxt"></pre></div>
   <div id="view-test" style="display:none">
     <div class="section-head"><h2>Test your packs</h2><span id="t-sub">Builds the full set of PAs for a flight in a scratch folder, so nothing in the sim changes.</span></div>
     <div class="card" style="padding:16px 16px 30px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">
@@ -981,7 +989,6 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
   </div>
   <div id="view-studio" style="display:none"></div>
   <div class="support">Enjoying PAPro? <button class="kofi" data-open="kofi"><span>&#9829;</span> Buy me a Ko-fi</button></div>
-  <div class="logbar"><button class="ghost" data-open="log">Log</button></div>
   <div class="verbar" id="ver"></div>
 </div>
 
@@ -1124,7 +1131,7 @@ body.remote .pc-only{display:none!important}body.remote .remote-note{display:blo
   </div>
   <div class="setting pc-only"><div class="label">Fenix packs folder and log</div>
     <div style="display:flex;align-items:center;gap:12px"><button class="ghost" data-open="fenix">Open folder</button><span class="small">Where PAPro puts your announcements for the Fenix.</span></div>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:10px"><button class="ghost" data-open="log">View log</button><span class="small">Useful if something is not working.</span></div></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:10px"><button class="ghost" id="open-log">View log</button><span class="small">Useful if something is not working.</span></div></div>
   <div class="setting" style="margin-top:14px"><div class="label">Community author key</div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="ghost" id="ak-copy">Copy key</button><input type="text" id="ak-val" placeholder="Paste a key or transfer code" style="flex:1;min-width:200px;font:500 12px 'Inter',sans-serif"><button class="ghost" id="ak-restore">Restore key</button><button class="ghost" id="ak-claim">Use code</button></div>
   </div>
@@ -1558,8 +1565,17 @@ document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>api("open",{wh
 
 // ---------------------------------------------------------------- Pack Studio
 let airportFilter="", airportUnrec=false, view="main", studioSig="", recState=null, openGroups=new Set(["Boarding"]), playing=null;
-function setView(v){view=v;for(const n of ["main","studio","dl","ife","test"]){$("#view-"+n).style.display=v===n?"":"none";$("#tab-"+n).classList.toggle("on",v===n)}
-  if(v==="studio"){studioSig="";renderStudio()} if(v==="test")testInit(); if(v==="ife"){const f=$("#mapf");if(!f.getAttribute("src"))f.setAttribute("src","/map");renderMap()}}
+function setView(v){view=v;for(const n of ["main","studio","dl","ife","test","log"]){$("#view-"+n).style.display=v===n?"":"none";$("#tab-"+n).classList.toggle("on",v===n)}
+  if(v==="log")logStart();else logStop(); if(v==="studio"){studioSig="";renderStudio()} if(v==="test")testInit(); if(v==="ife"){const f=$("#mapf");if(!f.getAttribute("src"))f.setAttribute("src","/map");renderMap()}}
+$("#send-diag").onclick=async()=>{try{const t=await (await fetch("/api/diag",{headers:{"X-Token":TOKEN}})).text();
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}
+  toast("Diagnostics copied")}catch(e){toast("Could not make the report")}};
+let logPos=null,logTimer=null;
+async function logPoll(){const box=$("#logtxt");try{const r=await (await fetch("/api/log"+(logPos===null?"":"?pos="+logPos),{headers:{"X-Token":TOKEN}})).json();
+  const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;if(r.reset||logPos===null)box.textContent="";
+  if(r.text)box.appendChild(document.createTextNode(r.text));logPos=r.size;if(r.reset||atEnd)box.scrollTop=box.scrollHeight}catch(e){}}
+function logStart(){logPos=null;logPoll();clearInterval(logTimer);logTimer=setInterval(logPoll,1500)}
+function logStop(){clearInterval(logTimer);logTimer=null}
 let tOpts=null,tKey="",tAudio=null,tRows=[],tIdx=-1,tPlaylist=false,tBusy=false,tPaused=false;
 function tMsg(t){const L=$("#t-list");L.innerHTML="";L.appendChild(el("div","tmsg",t))}
 let tSig="",tAllTypes=[];
@@ -1662,7 +1678,7 @@ $("#tab-main").onclick=()=>setView("main"); $("#tab-studio").onclick=()=>setView
   const paint=()=>{$("#view-ife").style.setProperty("--bri",bri);$("#ife-off").classList.toggle("on",!on)};
   const step=d=>{bri=Math.max(.3,Math.min(1.3,Math.round((bri+d)*10)/10));try{localStorage.setItem("ife_bri",bri)}catch(e){}if(!on)on=true;paint()};
   $("#ife-dim").onclick=()=>step(-.1);$("#ife-bri").onclick=()=>step(.1);$("#ife-pwr").onclick=()=>{on=!on;paint()};paint()})();
-$("#tab-ife").onclick=()=>setView("ife"); $("#tab-test").onclick=()=>setView("test");
+$("#tab-ife").onclick=()=>setView("ife");$("#tab-log").onclick=()=>setView("log");{const b=$("#open-log");if(b)b.onclick=()=>setView("log")} $("#tab-test").onclick=()=>setView("test");
 
 function field(label,key,cur,ph,wide){const l=el("label",wide?"wide":"",label);const i=el("input");i.type="text";i.value=cur[key]||"";i.placeholder=ph||"";i.dataset.k=key;l.append(i);return l}
 function skipMenu(btn,c,r){
