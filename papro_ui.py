@@ -1254,8 +1254,8 @@ function renderHero(){
   }else mid.append(el("div","h-name","No flight yet"));
   if(snap.message&&!noPack){const m=el("div","msg"); m.textContent=snap.message; mid.append(m)}
   if(!snap.aircraft){const w=el("div","h-ac wait");w.title="PAPro picks up the aircraft as soon as MSFS has one loaded";w.append(el("i"),el("span",null,"Waiting for simulator"));mid.append(w)}
-  if(snap.aircraft){const ac=snap.aircraft,chip=el("div","h-ac "+(ac.supported?"ok":"warn"));chip.title=ac.supported?"Native in-sim playback supported":"PAPro can't play PAs inside this aircraft yet";
-    chip.append(el("i"),el("span",null,ac.title+(ac.supported?"":" · not supported yet")));mid.append(chip)}
+  if(snap.aircraft){const ac=snap.aircraft,good=!!(ac.supported||ac.known),chip=el("div","h-ac "+(good?"ok":"warn"));chip.title=ac.supported?"Native in-sim playback supported":ac.known?"Supported: "+ac.known:"Not tested with this aircraft";
+    chip.append(el("i"),el("span",null,ac.title+(good?"":" \u00b7 untested")));mid.append(chip)}
   let signsRow=null;
   if(snap.signs&&snap.signs.seatbelt!==null){const row=el("div");
     const sign=(on,title,svg)=>{const d=el("div","h-sign"+(on?" lit":""));d.title=title+(on?" - on":" - off");d.innerHTML=svg;return d};

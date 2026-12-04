@@ -62,7 +62,30 @@ def classify_aircraft(title: str) -> dict | None:
         m = re.search(r"\s-\s(.+?)\s*(?:\([^)]*\))?\s*$", title)
         livery = m.group(1).strip() if m else ""
     ini = bool(re.search(r"inibuilds|\ba3(?:50|80)\b", low))   # the iniBuilds A350 / A380 have cabin announcements of their own
-    return {"title": title, "supported": bool(maker), "maker": maker, "livery": livery, "ini": ini}
+    return {"title": title, "supported": bool(maker), "maker": maker, "livery": livery, "ini": ini, "known": known_aircraft(title)}
+
+
+# Aircraft PAPro has been programmed for (it reads their own switches/state): shown green on the Dashboard. Anything else is yellow (untested).
+KNOWN_AIRCRAFT = (
+    ("Fenix A320", r"fenix"),
+    ("FSLabs A32X", None),   # matched by FSLABS_MARKERS
+    ("PMDG 737", r"pmdg"),
+    ("iFly 737 MAX", r"ifly"),
+    ("FlyByWire A32NX", r"flybywire|a32nx|fbw"),
+    ("FSS E-Jets", r"fss.*(e1|embraer)"),
+    ("iniBuilds A350 / A380", r"inibuilds|\ba3(?:50|80)\b"),
+)
+
+
+def known_aircraft(title: str) -> str:
+    low = str(title or "").lower()
+    for name, rx in KNOWN_AIRCRAFT:
+        if rx is None:
+            if any(m in low for m in FSLABS_MARKERS):
+                return name
+        elif re.search(rx, low):
+            return name
+    return ""
 
 
 class SimWatcher:
