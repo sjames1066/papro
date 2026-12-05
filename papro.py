@@ -4754,7 +4754,7 @@ class TrayApp(UIMixin):
 
     def telemetry(self, reading: dict) -> None:
         """From the SimConnect watcher, about once a second: drives the phase engine for aircraft PAPro plays for."""
-        from papro_phases import FMGC_PHASES, PhaseTracker
+        from papro_phases import FMGC_PHASES, PhaseTracker, heading_degrees
 
         cam = reading.get("camera")
         flying = cam is None or 2 <= int(cam) <= 10
@@ -4770,7 +4770,7 @@ class TrayApp(UIMixin):
             return
         lat, lon = reading.get("lat"), reading.get("lon")
         self.map_pos = None if lat is None or lon is None else {
-            "lat": float(lat), "lon": float(lon), "hdg": float(reading.get("heading") or 0.0), "alt": float(reading.get("alt") or 0.0),
+            "lat": float(lat), "lon": float(lon), "hdg": heading_degrees(reading.get("heading")) or 0.0, "alt": float(reading.get("alt") or 0.0),
             "gs": float(reading.get("gs") or 0.0), "oat": reading.get("oat"), "local_s": reading.get("sim_local_s"), "zulu_s": reading.get("zulu_s"), "ground": bool(reading.get("on_ground"))}
         tracker = getattr(self, "tracker", None)
         if tracker is None:

@@ -364,14 +364,23 @@ def bearing_deg(lat1, lon1, lat2, lon2) -> float:
     return math.degrees(math.atan2(y, x)) % 360
 
 
+def heading_degrees(heading):
+    """The sim library gives the heading in radians (its latitude and longitude can come in degrees at the same time, so they
+    say nothing about it): 0 to 2 pi is radians; anything larger can only be degrees. Returns degrees, or None."""
+    if heading is None:
+        return None
+    h = float(heading)
+    return (math.degrees(h) if abs(h) <= 2 * math.pi + 0.01 else h) % 360
+
+
 def position_degrees(lat, lon, heading):
     """The sim library answers in radians (some builds in degrees): work out which and return degrees."""
     if lat is None or lon is None:
         return None, None, None
     lat, lon = float(lat), float(lon)
     if abs(lat) <= math.pi / 2 + 0.01 and abs(lon) <= math.pi + 0.01:   # radians
-        return math.degrees(lat), math.degrees(lon), None if heading is None else math.degrees(float(heading)) % 360
-    return lat, lon, None if heading is None else float(heading) % 360
+        return math.degrees(lat), math.degrees(lon), heading_degrees(heading)
+    return lat, lon, heading_degrees(heading)
 
 
 class PhaseTracker:
