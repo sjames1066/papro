@@ -447,12 +447,12 @@ scr.addEventListener("pointerdown",e=>{if(e.target.closest(".card,.tab"))return;
 scr.addEventListener("pointerup",e=>{drag=null;scr.classList.remove("drag")});
 scr.addEventListener("pointermove",e=>{
   if(!drag)return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
-  if(drag.btn===2){ // right button: pan the view across the globe
+  if(drag.btn!==2){ // left button (or a finger): pan the view across the globe; the map moves the opposite way to the drag
     if(V.follow){V.follow=false;V.psi=heading*R+V.yawOff;V.F.copy(planeVec);mark("")}
     V.tF=null; const span=2*V.dist*Math.tan(22.5*R)*Math.min(1,1/Math.max(.2,Math.cos(V.pitch)+.3)); const k=span/scr.clientHeight;
     const F=V.F.clone().normalize(), {e:E,n:Nn}=frame(F), g=Nn.clone().multiplyScalar(Math.cos(V.psi)).add(E.clone().multiplyScalar(Math.sin(V.psi))), rr=F.clone().cross(g).normalize();
-    V.F.copy(F.sub(rr.multiplyScalar(dx*k)).add(g.multiplyScalar(dy*k*(1/Math.max(.35,Math.sin(V.pitch)))*.9)).normalize());
-  }else{ // left button: turn and tilt around the focus
+    V.F.copy(F.sub(rr.multiplyScalar(dx*k)).sub(g.multiplyScalar(dy*k*(1/Math.max(.35,Math.sin(V.pitch)))*.9)).normalize());
+  }else{ // right button: turn and tilt around the focus
     if(V.follow)V.yawOff-=dx*.006;else V.psi-=dx*.006; V.pitch=Math.max(6*R,Math.min(88*R,V.pitch+dy*.005));
   }
 });
