@@ -2,7 +2,7 @@
 
 ## New
 - **No seatbelts-off PA on the way down.** A seatbelt sign switched off during the descent no longer plays the seatbelts-off announcement.
-- **Landing calls spaced out.** After the descent PA, the crew's "take your seats" call waits two minutes (at 10,000 ft or lower), then the lights dim at 4,000 ft and "cabin secure" follows at 2,500 ft, a minute apart at least, instead of all playing back to back. Applies where PAPro plays the announcements itself.
+- **Landing calls in order.** The descent PA plays when the seatbelt sign comes on. "Take your seats" follows five minutes later, "cabin secure" ten seconds after that, then the lights dim ten seconds later (only at dusk, night and dawn). Applies where PAPro plays the announcements itself.
 - **Aircraft chip colours.** The Dashboard aircraft chip is green for aircraft PAPro is programmed for (Fenix A320, FSLabs A32X, PMDG 737, iFly 737 MAX, FlyByWire A32NX, FSS E-Jets, iniBuilds A350/A380) and yellow, marked untested, for any other.
 - **Log tab.** The log has its own tab and updates live inside PAPro (no Notepad). **Send diagnostics** uploads a report (version, settings with secrets hidden, what the sim reports, the end of the log) to the community service and copies its private link; the report is kept for 7 days. If the upload fails, the report itself is copied. It is also saved as diagnostics.txt.
 - **FSS E-Jets notice.** When an FSS E-Jet loads, PAPro recommends setting the aircraft's Passenger Announcements and Cabin Music to OFF so you don't hear them twice.

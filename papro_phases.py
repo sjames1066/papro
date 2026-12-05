@@ -28,10 +28,9 @@ CRUISE_ALT_FT = 20000.0       # above this we count as having been at cruise
 DESCENT_VS_FPM = -700.0
 DESCENT_BELOW_MAX_FT = 3000.0 # this far below the highest altitude of the flight
 LANDING_PREP_AGL_FT = 10000.0 # descending through this: cabin crew take your seats for landing
-LANDING_SEATS_AFTER_DESCENT_S = 120.0   # the "take your seats" call comes this long after the descent PA, not straight after it
-LANDING_DIM_AGL_FT = 4000.0           # cabin lights dim: at or below this height
-LANDING_SECURED_AGL_FT = 2500.0       # "cabin secure": at or below this height
-LANDING_GAP_S = 60.0                  # each landing call waits this long after the one before
+LANDING_SEATS_AFTER_DESCENT_S = 300.0   # "take your seats" comes this long after the descent PA
+LANDING_SEATS_LATEST_AGL_FT = 1500.0    # ...or at this height if that comes first
+LANDING_GAP_S = 10.0                    # "cabin secure", then the lights dim (if needed), each this long after the one before
 SEATBELT_ON_COOLDOWN_S = 600
 SEATBELT_ON_MAX_DESCENT_FPM = 300.0   # the turbulence PA only when not descending faster than this
 DEBOARD_AFTER_S = 5           # parked after landing for this long -> doors / deboarding
@@ -93,27 +92,25 @@ class PhaseEngine:
         return True
 
     def _landing_calls(self, r: dict, t: float, agl: float) -> None:
-        """The crew's calls on the way down, one at a time and in order: take your seats (10,000 ft or lower, two minutes after
-        the descent PA), cabin lights dim (4,000 ft), cabin secure (2,500 ft). Each waits a minute after the one before, so
-        they are not all played back to back behind the descent PA."""
+        """The calls on the way down, one at a time and in this order: the descent PA (when the seatbelt sign comes on), then
+        five minutes later "take your seats", ten seconds after that "cabin secure", and ten seconds after that the lights dim
+        (only at dusk, night and dawn)."""
         if self.t_landing_last is None:
-            self.t_landing_last = t   # the descent PA has just played (or was skipped): the first call waits after it
+            self.t_landing_last = t   # the descent PA has just played (or was skipped): the seats call waits after it
         last = self.t_landing_last
-        def ready(gap: float) -> bool:
-            return last is None or t - last >= gap
         if "landing_seats" not in self.done:
-            if agl <= LANDING_PREP_AGL_FT and ready(LANDING_SEATS_AFTER_DESCENT_S):
+            if t - last >= LANDING_SEATS_AFTER_DESCENT_S or agl <= LANDING_SEATS_LATEST_AGL_FT:
                 self._fire("landing_seats")
                 self.t_landing_last = t
             return
-        if "landing_dim" not in self.done:
-            if agl <= LANDING_DIM_AGL_FT and ready(LANDING_GAP_S):
-                if self._fire_dim("landing_dim", r):
-                    self.t_landing_last = t
+        if t - last < LANDING_GAP_S:
             return
-        if "landing_secured" not in self.done and agl <= LANDING_SECURED_AGL_FT and ready(LANDING_GAP_S):
+        if "landing_secured" not in self.done:
             self._fire("landing_secured")
             self.t_landing_last = t
+        elif "landing_dim" not in self.done:
+            if self._fire_dim("landing_dim", r):
+                self.t_landing_last = t
 
     @staticmethod
     def _truthy(value):
@@ -267,7 +264,7 @@ class PhaseEngine:
                         self._fire("descent")
                 elif gate and self.cruise_seen and "descent" not in self.done and agl <= LANDING_PREP_AGL_FT:
                     self.done.add("descent")   # the sign never came on: no descent PA this late, but the landing ones still follow
-                if self.cruise_seen and "descent" in self.done and agl <= LANDING_PREP_AGL_FT:
+                if self.cruise_seen and "descent" in self.done:
                     self._landing_calls(r, t, agl)
                 elif not self.cruise_seen and vs is not None and vs <= -300 and agl <= LANDING_PREP_AGL_FT and agl > 500 and self.flown \
                         and "seatbelt_off" in self.done:
