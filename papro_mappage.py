@@ -86,7 +86,32 @@ body.wel .tabs,body.wel #vFollow,body.wel #vRoute,body.wel .card,body.wel .pin,b
 .welcome .we{margin-top:1.6cqw;font-size:1.3cqw;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .welcome .we b{display:block;margin-top:.4cqw;font-size:3cqw;font-weight:300;letter-spacing:0;color:var(--ink);text-transform:none}
 .lbl{transition:opacity .25s}.lbl.off{opacity:0!important}
-</style></head><body>
+
+#boot{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(130% 100% at 50% 0%,#0d2347 0%,#060d20 52%,#02050d 100%);transition:opacity .8s ease;font-family:"Segoe UI",system-ui,sans-serif;color:#eaf3ff}
+#boot.gone{opacity:0;pointer-events:none}
+#boot .stars{position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 8% 14%,#fff,transparent),radial-gradient(1px 1px at 17% 41%,#fffc,transparent),radial-gradient(1.5px 1.5px at 26% 9%,#fff,transparent),radial-gradient(1px 1px at 34% 27%,#fff9,transparent),radial-gradient(1.2px 1.2px at 43% 16%,#fff,transparent),radial-gradient(1px 1px at 52% 33%,#fffc,transparent),radial-gradient(1.6px 1.6px at 61% 8%,#fff,transparent),radial-gradient(1px 1px at 69% 24%,#fff9,transparent),radial-gradient(1.3px 1.3px at 77% 12%,#fff,transparent),radial-gradient(1px 1px at 86% 37%,#fffc,transparent),radial-gradient(1.4px 1.4px at 93% 19%,#fff,transparent),radial-gradient(1px 1px at 12% 52%,#fff8,transparent),radial-gradient(1px 1px at 57% 47%,#fff7,transparent),radial-gradient(1.2px 1.2px at 81% 55%,#fff9,transparent),radial-gradient(1px 1px at 38% 58%,#fff7,transparent);animation:btw 7s ease-in-out infinite alternate}
+@keyframes btw{from{opacity:.55}to{opacity:1}}
+#boot .earth{position:absolute;left:50%;top:64%;width:190vmax;height:190vmax;margin-left:-95vmax;border-radius:50%;background:radial-gradient(circle at 50% 2%,#3f8fd0 0,#1d5a9a 5%,#10376b 14%,#0a2147 32%,#050f26 62%);box-shadow:0 0 0 1px #8fd0ff55,0 -6px 40px 4px #4aa0ff88,0 -30px 140px 30px #2f78d055;animation:bte 28s ease-out forwards;transform-origin:50% 0}
+@keyframes bte{from{transform:scale(1)}to{transform:scale(1.18)}}
+#boot .earth::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(36% 5% at 38% 3.2%,#3d8f5acc,transparent 70%),radial-gradient(22% 4% at 58% 3.8%,#8c9b5acc,transparent 70%),radial-gradient(30% 5% at 24% 5.2%,#2f7a52aa,transparent 70%),radial-gradient(30% 3% at 70% 2.4%,#fffd,transparent 70%),radial-gradient(26% 3% at 42% 2.2%,#ffffffcc,transparent 70%),radial-gradient(18% 3% at 52% 5%,#ffffff99,transparent 70%);filter:blur(5px)}
+#boot .earth::after{content:"";position:absolute;inset:0;border-radius:50%;background-image:radial-gradient(2px 2px at 44% 6.6%,#ffd98a,transparent),radial-gradient(1.6px 1.6px at 46% 7.4%,#ffe6ad,transparent),radial-gradient(2px 2px at 39% 8.2%,#ffcf7a,transparent),radial-gradient(1.5px 1.5px at 51% 9%,#ffe0a0,transparent),radial-gradient(2px 2px at 36% 6%,#ffd98a,transparent),radial-gradient(1.4px 1.4px at 56% 7.8%,#fff0c4,transparent),radial-gradient(1.8px 1.8px at 33% 10%,#ffcf7a,transparent),radial-gradient(1.4px 1.4px at 48% 11%,#ffe0a0,transparent),radial-gradient(1.6px 1.6px at 60% 10.4%,#ffd98a,transparent),radial-gradient(1.4px 1.4px at 41% 12.4%,#ffe6ad,transparent);opacity:.9}
+#boot .glow{position:absolute;left:50%;top:64%;width:90vmin;height:26vmin;transform:translate(-50%,-62%);background:radial-gradient(ellipse at 50% 60%,#ffcf8f99 0,#ff9a4a33 38%,transparent 70%);filter:blur(10px);animation:btg 4s ease-in-out infinite alternate}
+@keyframes btg{from{opacity:.7}to{opacity:1}}
+#boot .mark{position:relative;margin-top:-18vmin;text-align:center}
+#boot .mark b{display:block;font-size:min(15vmin,12vw);font-weight:200;letter-spacing:.14em;text-indent:.14em;text-shadow:0 0 40px #5aa8ff88}
+#boot .mark b i{font-style:normal;font-weight:600;color:#7cc4ff}
+#boot .ld{position:relative;margin-top:3.2vmin;font-size:min(3.2vmin,3.6vw);letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:#a9c7ee}
+#boot .bar{position:relative;margin-top:3.2vmin;width:min(34vmin,48vw);height:2px;background:#ffffff1f;overflow:hidden;border-radius:2px}
+#boot .bar::after{content:"";position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,#8fd0ff,transparent);animation:btb 1.5s ease-in-out infinite}
+@keyframes btb{from{left:-40%}to{left:102%}}
+</style></head><body><div id="boot"><div class="stars"></div><div class="earth"></div><div class="glow"></div><div class="mark"><b>IFE<i>Pro</i></b></div><div class="ld">Loading...</div><div class="bar"></div></div>
+<script>window.__bootT0=performance.now();
+(function(){const b=document.getElementById("boot");if(!b)return;const t0=window.__bootT0||performance.now();let done=false;
+  function hide(){if(done)return;done=true;b.classList.add("gone");setTimeout(()=>b.remove(),1000)}
+  window.__bootDone=function(){requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(hide,Math.max(0,2000-(performance.now()-t0)))))};
+  setTimeout(hide,25000)})();
+</script>
+
 <div class="screen" id="screen">
       <canvas id="gl" aria-label="3D moving map"></canvas>
       <div id="labels"></div><div class="pin" id="pinO"></div><div class="pin" id="pinD"></div>
@@ -560,6 +585,7 @@ window.addEventListener("message",e=>{
 });
 setInterval(()=>{if(auto&&FLIGHT)setPage(1-page)},9000);
 setInterval(update,500);
+if(window.__bootDone)window.__bootDone();
 if(window.parent!==window)window.parent.postMessage({papro:"map-ready"},location.origin);
 
 let PHASE="";

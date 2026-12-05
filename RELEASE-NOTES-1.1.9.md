@@ -1,6 +1,7 @@
 # PAPro 1.1.9
 
 ## New
+- **IFEPro loading screen.** While the IFE screen loads it shows an IFEPro "Loading..." screen over a slowly zooming view of the Earth, then fades into the map.
 - **Safety briefing on engine start.** The safety briefing also starts when the first engine is started, if the aircraft has not moved yet (engines started on the stand, no pushback).
 - **One build at startup.** With MSFS running, PAPro waits until it knows the aircraft before building the announcements, instead of building them twice.
 - **No pop-up when announcements are applied.** The Windows notification "your announcements are in place" is gone; the Dashboard still shows the green flight card.
