@@ -1,6 +1,7 @@
 # PAPro 1.1.9
 
 ## New
+- **One build at startup.** With MSFS running, PAPro waits until it knows the aircraft before building the announcements, instead of building them twice.
 - **No pop-up when announcements are applied.** The Windows notification "your announcements are in place" is gone; the Dashboard still shows the green flight card.
 - **No seatbelts-off PA on the way down.** A seatbelt sign switched off during the descent no longer plays the seatbelts-off announcement.
 - **Landing calls in order.** The descent PA plays when the seatbelt sign comes on. "Take your seats" follows five minutes later, "cabin secure" ten seconds after that, then the lights dim ten seconds later (only at dusk, night and dawn). Applies where PAPro plays the announcements itself.

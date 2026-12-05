@@ -4598,6 +4598,9 @@ class TrayApp(UIMixin):
         """From the SimConnect watcher: the aircraft now loaded in the sim (None when the sim is closed)."""
         before = _PLAYBACK["on"]
         self.aircraft = info
+        if info and getattr(self, "awaiting_aircraft", False):
+            self.awaiting_aircraft = False
+            self.wake.set()   # the announcements are built now, once, for this aircraft
         _AIRCRAFT.clear()
         _AIRCRAFT.update(info or {})
         if not info and getattr(self, "tracker", None):
@@ -5141,6 +5144,9 @@ class TrayApp(UIMixin):
         threading.Thread(target=work, daemon=True).start()
 
     def poll_once(self, force: bool = False) -> None:
+        if not force and self.aircraft is None and msfs_running() and time.time() - getattr(self, "t_started", time.time()) < 120:
+            self.awaiting_aircraft = True   # MSFS is up but the aircraft is not known yet: build once, for the right place
+            return
         if not force and self.flight_in_progress() and load_state().get("last"):
             return   # in the air / taxiing in: a newly filed flight waits until the aircraft is parked with the engines off
         if not self.lock.acquire(blocking=False):
@@ -5199,6 +5205,7 @@ class TrayApp(UIMixin):
             log.info("Window: browser app window")
             if show:
                 self.open_window()
+        self.t_started = time.time()
         threading.Thread(target=self.poll_loop, daemon=True).start()
         threading.Thread(target=self.msfs_watch, daemon=True).start()
         threading.Thread(target=_listen_for_show, args=(self,), daemon=True).start()
