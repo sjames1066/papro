@@ -4,6 +4,7 @@ FCAC is now **PAPro**. Fenix A320 still gets its PAs by file swap; other aircraf
 
 ## 1.1.9
 ### New
+- **Overview fits the route.** The Overview button zooms in as far as it can while keeping the whole route in view, clear of the info card, and turns the map so the route runs along the screen when that lets it get closer.
 - **IFE map heading fixed.** The plane and the map turn to the aircraft's real heading. The sim reports it in radians and PAPro was reading it as degrees (a westbound flight showed 5 degrees). The runway-exit check for the After Landing PA uses the corrected heading too.
 - **IFEPro loading screen.** While the IFE screen loads it shows an IFEPro "Loading..." screen over a slowly zooming view of the Earth, then fades into the map.
 - **Safety briefing on engine start.** The safety briefing also starts when the first engine is started, if the aircraft has not moved yet (engines started on the stand, no pushback).

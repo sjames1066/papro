@@ -414,7 +414,30 @@ function camPlace(){
 }
 function setMode(m){ document.querySelectorAll(".views .tab").forEach(b=>b.classList.remove("on")); }
 function viewFollow(){V.follow=true;V.tF=null;V.tDist=.12;V.pitch=58*R;V.yawOff=0;mark("vFollow")}
-function viewRoute(){if(!FLIGHT)return;const m=gcPoint(FLIGHT.o,FLIGHT.d,.5);V.follow=false;V.psi=bearing(FLIGHT.o,FLIGHT.d)*R;V.tF=toVec(m.lat,m.lon,1);V.tDist=1.5;V.pitch=80*R;mark("vRoute")}
+function fitRoute(psi){
+  /* how close can the camera get with the whole route still in view, clear of the info card and the buttons? */
+  const W=scr.clientWidth,H=scr.clientHeight,pad=Math.max(36,W*.055),cr=document.querySelector(".card").getBoundingClientRect(),sr=scr.getBoundingClientRect();
+  const x0=Math.min(W*.6,cr.right-sr.left+pad),x1=W-Math.max(pad,W*.1),y0=H*.17,y1=H-pad;
+  const pts=[];const st=Math.max(1,Math.floor(routePts.length/40));for(let i=0;i<routePts.length;i+=st)pts.push(routePts[i]);pts.push(routePts[routePts.length-1]);
+  const m=gcPoint(FLIGHT.o,FLIGHT.d,.5);let F=toVec(m.lat,m.lon,1).normalize(),dist=.6;
+  const save=[V.F.clone(),V.psi,V.dist,V.pitch,V.follow];
+  V.follow=false;V.psi=psi;V.pitch=80*R;cam.aspect=W/H;cam.updateProjectionMatrix();
+  for(let it=0;it<16;it++){
+    V.F.copy(F);V.dist=dist;camPlace();cam.updateMatrixWorld(true);
+    let a=1e9,b=-1e9,c=1e9,d=-1e9;
+    for(const q of pts){const p=q.clone().project(cam),x=(p.x+1)/2*W,y=(1-p.y)/2*H;if(x<a)a=x;if(x>b)b=x;if(y<c)c=y;if(y>d)d=y}
+    const need=Math.max((b-a)/(x1-x0),(d-c)/(y1-y0),.02);
+    dist=Math.max(.02,Math.min(3,dist*(1+(need-1)*.9)));
+    const k=2*dist*Math.tan(22.5*R)/H,cx=(a+b)/2-(x0+x1)/2,cy=(c+d)/2-(y0+y1)/2;
+    const rt=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
+    F=F.clone().add(rt.multiplyScalar(cx*k)).add(up.multiplyScalar(-cy*k)).normalize();
+  }
+  V.F.copy(save[0]);V.psi=save[1];V.dist=save[2];V.pitch=save[3];V.follow=save[4];
+  return{F,dist,psi};
+}
+function viewRoute(){if(!FLIGHT)return;
+  const b=bearing(FLIGHT.o,FLIGHT.d)*R,A=fitRoute(b),B=fitRoute(b-Math.PI/2),best=B.dist<A.dist*.97?B:A;   // route running up the screen, or across it: whichever lets the camera get closer
+  V.follow=false;V.psi=best.psi;V.tF=best.F;V.tDist=best.dist;V.pitch=80*R;mark("vRoute")}
 function mark(id){["vFollow","vRoute"].forEach(i=>$(i).classList.toggle("on",i===id))}
 $("vFollow").onclick=viewFollow;$("vRoute").onclick=viewRoute;
 /* mouse and touch */
@@ -521,6 +544,7 @@ function tick(){
   if(Math.abs(prog-lastRoute)>.004){updateRoute(prog);lastRoute=prog}
   if(V.follow){const a=V.dist*.3*Math.max(.3,Math.cos(V.pitch)+.4);V.F.copy(fr.u).multiplyScalar(Math.cos(a)).add(fr.f.clone().multiplyScalar(Math.sin(a))).normalize()}
   if(V.tF){V.F.lerp(V.tF,.08).normalize()} if(V.tDist){V.dist+=(V.tDist-V.dist)*.08;if(Math.abs(V.tDist-V.dist)<.002)V.tDist=null}
+  if(plane&&typeof TYPES!=="undefined"&&TYPES[planeKey])plane.scale.setScalar(LEN*(TYPES[planeKey].real/60)*(V.follow?1:Math.max(.3,Math.min(1,V.dist/.5))));   // a closer overview does not blow the plane up
   camPlace(); {const settled=labelsFrame();detailTick(settled)} if(FLIGHT){pin($("pinO"),FLIGHT.o);pin($("pinD"),FLIGHT.d)}
   renderer.render(scene,cam); requestAnimationFrame(tick);
 }
