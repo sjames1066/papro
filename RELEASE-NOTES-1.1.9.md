@@ -1,6 +1,7 @@
 # PAPro 1.1.9
 
 ## New
+- **No pop-up when announcements are applied.** The Windows notification "your announcements are in place" is gone; the Dashboard still shows the green flight card.
 - **No seatbelts-off PA on the way down.** A seatbelt sign switched off during the descent no longer plays the seatbelts-off announcement.
 - **Landing calls in order.** The descent PA plays when the seatbelt sign comes on. "Take your seats" follows five minutes later, "cabin secure" ten seconds after that, then the lights dim ten seconds later (only at dusk, night and dawn). Applies where PAPro plays the announcements itself.
 - **Aircraft chip colours.** The Dashboard aircraft chip is green for aircraft PAPro is programmed for (Fenix A320, FSLabs A32X, PMDG 737, iFly 737 MAX, FlyByWire A32NX, FSS E-Jets, iniBuilds A350/A380) and yellow, marked untested, for any other.

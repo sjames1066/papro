@@ -5078,7 +5078,7 @@ class TrayApp(UIMixin):
         try:
             self.icon.title = tray_tooltip(self.status_text())
             self.icon.update_menu()
-            if notify and load_config().get("notifications", False):   # Windows pop-ups are off by default: PAPro works quietly in the background
+            if notify and APPLIED_MARK not in text and load_config().get("notifications", False):   # Windows pop-ups are off by default: PAPro works quietly in the background
                 self.icon.notify(text if len(text) <= 250 else text[:247] + "...", APP_NAME)
         except Exception:  # tray backends can be flaky; never let that kill the worker
             log.exception("Tray update failed")
