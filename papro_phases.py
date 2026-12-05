@@ -28,6 +28,10 @@ CRUISE_ALT_FT = 20000.0       # above this we count as having been at cruise
 DESCENT_VS_FPM = -700.0
 DESCENT_BELOW_MAX_FT = 3000.0 # this far below the highest altitude of the flight
 LANDING_PREP_AGL_FT = 10000.0 # descending through this: cabin crew take your seats for landing
+LANDING_SEATS_AFTER_DESCENT_S = 120.0   # the "take your seats" call comes this long after the descent PA, not straight after it
+LANDING_DIM_AGL_FT = 4000.0           # cabin lights dim: at or below this height
+LANDING_SECURED_AGL_FT = 2500.0       # "cabin secure": at or below this height
+LANDING_GAP_S = 60.0                  # each landing call waits this long after the one before
 SEATBELT_ON_COOLDOWN_S = 600
 SEATBELT_ON_MAX_DESCENT_FPM = 300.0   # the turbulence PA only when not descending faster than this
 DEBOARD_AFTER_S = 5           # parked after landing for this long -> doors / deboarding
@@ -60,6 +64,7 @@ class PhaseEngine:
         self.t_parked_after = None
         self.t_boarding_done = None
         self.t_last_seatbelt_on = -1e9
+        self.t_landing_last = None   # when the last of the descent / landing calls played (they are spaced out)
         self.flown = False          # has been properly airborne this flight
         self.landed = False
         self.max_alt = 0.0
@@ -77,13 +82,38 @@ class PhaseEngine:
             self.done.add(key)
             self.fire_cb(key)
 
-    def _fire_dim(self, key: str, r: dict) -> None:
-        """Cabin lights dim: said only at dusk, at night and at dawn. In daylight it is marked done without playing."""
+    def _fire_dim(self, key: str, r: dict) -> bool:
+        """Cabin lights dim: said only at dusk, at night and at dawn. In daylight it is marked done without playing.
+        Returns True when it played."""
         elev = sun_elevation(r.get("lat"), r.get("lon"), r.get("zulu_s"))
         if elev is not None and elev > DIM_SUN_ELEV_MAX_DEG:
             self.done.add(key)
-        else:
-            self._fire(key)
+            return False
+        self._fire(key)
+        return True
+
+    def _landing_calls(self, r: dict, t: float, agl: float) -> None:
+        """The crew's calls on the way down, one at a time and in order: take your seats (10,000 ft or lower, two minutes after
+        the descent PA), cabin lights dim (4,000 ft), cabin secure (2,500 ft). Each waits a minute after the one before, so
+        they are not all played back to back behind the descent PA."""
+        if self.t_landing_last is None:
+            self.t_landing_last = t   # the descent PA has just played (or was skipped): the first call waits after it
+        last = self.t_landing_last
+        def ready(gap: float) -> bool:
+            return last is None or t - last >= gap
+        if "landing_seats" not in self.done:
+            if agl <= LANDING_PREP_AGL_FT and ready(LANDING_SEATS_AFTER_DESCENT_S):
+                self._fire("landing_seats")
+                self.t_landing_last = t
+            return
+        if "landing_dim" not in self.done:
+            if agl <= LANDING_DIM_AGL_FT and ready(LANDING_GAP_S):
+                if self._fire_dim("landing_dim", r):
+                    self.t_landing_last = t
+            return
+        if "landing_secured" not in self.done and agl <= LANDING_SECURED_AGL_FT and ready(LANDING_GAP_S):
+            self._fire("landing_secured")
+            self.t_landing_last = t
 
     @staticmethod
     def _truthy(value):
@@ -237,15 +267,11 @@ class PhaseEngine:
                 elif gate and self.cruise_seen and "descent" not in self.done and agl <= LANDING_PREP_AGL_FT:
                     self.done.add("descent")   # the sign never came on: no descent PA this late, but the landing ones still follow
                 if self.cruise_seen and "descent" in self.done and agl <= LANDING_PREP_AGL_FT:
-                    self._fire("landing_seats")
-                    self._fire_dim("landing_dim", r)
-                    self._fire("landing_secured")
+                    self._landing_calls(r, t, agl)
                 elif not self.cruise_seen and vs is not None and vs <= -300 and agl <= LANDING_PREP_AGL_FT and agl > 500 and self.flown \
                         and "seatbelt_off" in self.done:
                     self._fire("descent")   # a short flight that never reached 20,000 ft
-                    self._fire("landing_seats")
-                    self._fire_dim("landing_dim", r)
-                    self._fire("landing_secured")
+                    self._landing_calls(r, t, agl)
         # ---- parked after landing ----------------------------------------------------------------------
         if ground and self.landed:
             parked = gs < 1.0 and engines is not True
