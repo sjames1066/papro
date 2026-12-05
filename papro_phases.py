@@ -18,7 +18,7 @@ from typing import Callable
 
 WELCOME_AFTER_S = 15          # parked, engines off for this long -> the welcome aboard
 ARM_DOORS_AFTER_S = 8         # after "boarding complete"
-DIM_SUN_ELEV_MAX_DEG = 3.0   # the cabin-lights-dim PA is only for dusk, night and dawn: sun more than this above the horizon = daylight, no PA
+DIM_SUN_ELEV_MAX_DEG = 0.0   # dim only when the sun is at or below the horizon (night and twilight)
 SAFETY_SPEED_KT = 2.0         # moving (pushback / taxi) after boarding complete -> safety briefing
 LINEUP_MAX_KT = 35.0          # landing light on at or below this ground speed, before takeoff -> take seats / lights / cabin secure
 AFTER_TAKEOFF_AGL_FT = 1500.0
