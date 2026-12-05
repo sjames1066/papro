@@ -4,6 +4,7 @@ FCAC is now **PAPro**. Fenix A320 still gets its PAs by file swap; other aircraf
 
 ## 1.1.9
 ### New
+- **No seatbelts-off PA on the way down.** A seatbelt sign switched off during the descent no longer plays the seatbelts-off announcement.
 - **Landing calls spaced out.** After the descent PA, the crew's "take your seats" call waits two minutes (at 10,000 ft or lower), then the lights dim at 4,000 ft and "cabin secure" follows at 2,500 ft, a minute apart at least, instead of all playing back to back. Applies where PAPro plays the announcements itself.
 - **FSS E-Jets notice.** When an FSS E-Jet loads, PAPro recommends setting the aircraft's Passenger Announcements and Cabin Music to OFF so you don't hear them twice.
 - **Log tab.** The log has its own tab and updates live inside PAPro (no Notepad). **Send diagnostics** uploads a report (version, settings with secrets hidden, what the sim reports, the end of the log) to the community service and copies its private link; the report is kept for 7 days. If the upload fails, the report itself is copied. It is also saved as diagnostics.txt.

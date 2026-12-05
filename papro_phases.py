@@ -244,7 +244,8 @@ class PhaseEngine:
                     self.flown = True
                 self._fire("after_takeoff")
             if self.flown:
-                off_edge = seatbelt is False and self.prev_seatbelt is True and agl >= SEATBELT_OFF_MIN_AGL_FT
+                descending = self.cruise_seen and (("descent" in self.done) or (vs is not None and vs <= DESCENT_VS_FPM and alt <= self.max_alt - DESCENT_BELOW_MAX_FT))
+                off_edge = seatbelt is False and self.prev_seatbelt is True and agl >= SEATBELT_OFF_MIN_AGL_FT and not descending   # a sign flicked off on the way down is not "seatbelts off"
                 if off_edge:   # only when the aircraft's seatbelt sign can be read (no guessing from altitude)
                     self._fire("seatbelt_off")
                     self.t_seatbelt_off = t
