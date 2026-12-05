@@ -225,9 +225,9 @@ class PhaseEngine:
             # when the aircraft has no beacon reading). Already moving: no more waiting, so the briefing is not held up.
             ready = (beacon is True) if beacon is not None else (brake is False)
             if self.t_boarding_done is not None and t - self.t_boarding_done >= ARM_DOORS_AFTER_S \
-                    and ((r.get("door_open") is not True and ready) or gs >= SAFETY_SPEED_KT):
+                    and ((r.get("door_open") is not True and ready) or gs >= SAFETY_SPEED_KT or engines is True):
                 self._fire("arm_doors")
-            if "arm_doors" in self.done and gs >= SAFETY_SPEED_KT:
+            if "arm_doors" in self.done and (gs >= SAFETY_SPEED_KT or engines is True):   # moving, or a first engine started on the stand (no pushback)
                 self._fire("pre_safety")
                 self._fire("safety")
             if landing_light is True and gs <= LINEUP_MAX_KT and "safety" in self.done:
